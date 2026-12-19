@@ -14,9 +14,22 @@
 
     ['#c98980', '#eab1a0', '#f7d4bd', '#fff1d8'],
 
-    ['#702443', '#a23764', '#cc6892', '#ec9bb8']
+    ['#702443', '#a23764', '#cc6892', '#ec9bb8'],
+
+    /* Дополнительные сорта из настоящего сада (indices 5–8). */
+    ['#d9d5df', '#f4f0e7', '#fffaf2', '#ffffff'],
+    ['#a91e49', '#d73a68', '#f16b91', '#ffc2ce'],
+    ['#d8c49e', '#ead9b8', '#f5e7ca', '#fff9ea'],
+    ['#64132d', '#921936', '#d73a68', '#e8bf7b']
 
   ];
+
+  const gardenPaletteMap = [0, 1, 5, 4, 6, 3, 7, 8];
+  const gardenVarietyNames = [
+    'Евочка', 'Нежность', 'Первый снег', 'Вечернее небо',
+    'Поцелуй', 'Рассвет', 'Маленькое чудо', 'Димочкин любимый'
+  ];
+  let gardenSource = null;
 
   const wraps = [
 
@@ -76,7 +89,7 @@
 
   }
 
-  state.flowers = Math.max(0, Math.min(4, state.flowers));
+  state.flowers = Math.max(0, Math.min(palettes.length - 1, state.flowers));
 
   state.wrap = Math.max(0, Math.min(4, state.wrap));
 
@@ -670,9 +683,18 @@
 
   }
 
-  window.openBouquetStudio = function () {
+  window.openBouquetStudio = function (options = {}) {
 
     discover(3);
+
+    gardenSource = Number.isInteger(options.gardenVariety) &&
+      options.gardenVariety >= 0 && options.gardenVariety < gardenPaletteMap.length
+      ? options.gardenVariety
+      : null;
+
+    if (gardenSource !== null) {
+      state.flowers = gardenPaletteMap[gardenSource];
+    }
 
     function swatches(key, values) {
 
@@ -702,6 +724,8 @@
         Выбирай любые пионы.
         Здесь их хватит на целую жизнь.
       </p>
+
+      <p id="gardenSourceNote" class="evo-quiet" hidden></p>
 
       <canvas
         id="bouquetCanvas"
@@ -787,6 +811,18 @@
 
       $('flowerCount').textContent = state.count;
 
+      const note = $('gardenSourceNote');
+      const download = $('bouquetDownload');
+      if (gardenSource !== null && window.EVOLA && EVOLA.garden) {
+        const available = EVOLA.garden.inventory(gardenSource);
+        note.hidden = false;
+        note.textContent = `Сорт «${gardenVarietyNames[gardenSource]}» из твоего сада. В корзине ${available} пионов, для этого букета нужно ${state.count}. При скачивании они перейдут из сада в букет.`;
+        download.disabled = available < state.count;
+      } else {
+        note.hidden = true;
+        download.disabled = false;
+      }
+
     }
 
     document.querySelectorAll('[data-swatch]')
@@ -797,6 +833,11 @@
           const key = button.dataset.swatch;
 
           state[key] = Number(button.dataset.index);
+
+          if (key === 'flowers' && gardenSource !== null &&
+              state.flowers !== gardenPaletteMap[gardenSource]) {
+            gardenSource = null;
+          }
 
           document.querySelectorAll(
 
@@ -840,27 +881,39 @@
 
       canvas.toBlob(blob => {
 
-        if (!blob) return;
+        if (!blob) {
+          toast('Не удалось создать открытку.');
+          return;
+        }
+
+        if (gardenSource !== null && window.EVOLA && EVOLA.garden &&
+            !EVOLA.garden.consume(gardenSource, state.count)) {
+          toast('В корзине недостаточно пионов этого сорта.');
+          refresh();
+          return;
+        }
 
         const link = document.createElement('a');
-
         const url = URL.createObjectURL(blob);
-
         link.href = url;
-
         link.download = 'Пионы-для-Евочки.png';
-
         document.body.appendChild(link);
-
         link.click();
-
         link.remove();
 
-        setTimeout(() => {
+        setTimeout(() => URL.revokeObjectURL(url), 20000);
 
-          URL.revokeObjectURL(url);
+        if (window.EVOLA && EVOLA.album) {
+          EVOLA.album.add(blob, {
+            title: gardenSource !== null
+              ? `Букет «${gardenVarietyNames[gardenSource]}»`
+              : 'Букет для Евочки',
+            kind: 'bouquet',
+            caption: 'Твои любимые пионы. Все до одного — для тебя.'
+          }).catch(() => {});
+        }
 
-        }, 20000);
+        toast('Открытка готова и сохранена в альбом ♡', 2600);
 
       }, 'image/png');
 
@@ -882,6 +935,12 @@
 
     }
 
+  };
+
+  window.EvolaBouquet = {
+    open: window.openBouquetStudio,
+    gardenPaletteMap: [...gardenPaletteMap],
+    varieties: [...gardenVarietyNames]
   };
 
 })();

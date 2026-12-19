@@ -1785,6 +1785,33 @@
 
   addEventListener('resize', buildWeather);
 
+  function selectWeather(key, close = true) {
+
+    if (!weatherList.some(item => item.key === key)) return;
+
+    options.weather = key;
+    persist();
+    buildWeather();
+
+    if (close) closeModal();
+
+    const item = weatherList.find(w => w.key === key);
+    window.dispatchEvent(new CustomEvent('evola:weather-change', {
+      detail: { key }
+    }));
+    if (window.EVOLA) {
+      EVOLA.events.emit('weather-change', { key });
+    }
+    toast(item.name + ' · ' + item.text);
+
+  }
+
+  window.addEventListener('evola:weather-request', event => {
+    if (event.detail && event.detail.key) {
+      selectWeather(event.detail.key, false);
+    }
+  });
+
   $('evoWeather').onclick = () => {
 
     openModal(`
@@ -1832,23 +1859,7 @@
       .forEach(button => {
 
         button.onclick = () => {
-
-          options.weather = button.dataset.weather;
-
-          persist();
-
-          buildWeather();
-
-          closeModal();
-
-          const item = weatherList.find(
-
-            w => w.key === options.weather
-
-          );
-
-          toast(item.name + ' · ' + item.text);
-
+          selectWeather(button.dataset.weather);
         };
 
       });
@@ -1987,7 +1998,22 @@
 
     buildWeather();
 
+    window.dispatchEvent(new CustomEvent('evola:quality-change', {
+      detail: { quality: options.quality }
+    }));
+
   }
+
+  window.addEventListener('evola:adaptive-quality', event => {
+    const rank = { low: 0, medium: 1, high: 2 };
+    const suggested = event.detail && event.detail.quality;
+    if (!Object.prototype.hasOwnProperty.call(rank, suggested)) return;
+    if (rank[suggested] < rank[options.quality]) {
+      options.quality = suggested;
+      persist();
+      applyQuality();
+    }
+  });
 
   function openSettings() {
 
@@ -2565,11 +2591,7 @@
 
         $('anniversaryAction').onclick = () => {
 
-          options.weather = 'stars';
-
-          buildWeather();
-
-          closeModal();
+          selectWeather('stars');
 
           for (let i = 0; i < 6; i++) {
 
