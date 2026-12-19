@@ -353,6 +353,39 @@
   let isPlaying = false;
   let schedulerId = null;
   let currentWeather = 'clear';
+  let musicOutput = null;
+  let natureOutput = null;
+  let effectsOutput = null;
+
+  const volumes = Object.assign(
+    { music: 0.78, nature: 0.62, interactions: 0.7 },
+    window.EVOLA ? EVOLA.storage.get('soundVolumes', {}) : {}
+  );
+
+  function limitedVolume(value, fallback) {
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.max(0, Math.min(1, number)) : fallback;
+  }
+
+  volumes.music = limitedVolume(volumes.music, 0.78);
+  volumes.nature = limitedVolume(volumes.nature, 0.62);
+  volumes.interactions = limitedVolume(volumes.interactions, 0.7);
+
+  function applyVolumes() {
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    if (musicOutput) musicOutput.gain.setTargetAtTime(volumes.music, now, 0.04);
+    if (natureOutput) natureOutput.gain.setTargetAtTime(volumes.nature, now, 0.04);
+    if (effectsOutput) effectsOutput.gain.setTargetAtTime(document.hidden ? 0.0001 : volumes.interactions, now, 0.04);
+  }
+
+  function setVolume(channel, value) {
+    if (!['music', 'nature', 'interactions'].includes(channel)) return false;
+    volumes[channel] = limitedVolume(value, volumes[channel]);
+    if (window.EVOLA) EVOLA.storage.set('soundVolumes', volumes);
+    applyVolumes();
+    return volumes[channel];
+  }
 
   function ensureContext() {
 
@@ -362,6 +395,12 @@
 
     master = ctx.createGain();
     master.gain.value = 0.0001;
+
+    musicOutput = ctx.createGain();
+    natureOutput = ctx.createGain();
+    effectsOutput = ctx.createGain();
+    musicOutput.connect(master);
+    natureOutput.connect(master);
 
     const compressor = ctx.createDynamicsCompressor();
     compressor.threshold.value = -20;
@@ -374,10 +413,12 @@
     analyser.fftSize = 1024;
 
     master.connect(compressor);
+    effectsOutput.connect(compressor);
     compressor.connect(analyser);
     analyser.connect(ctx.destination);
 
     noiseBuffer = null;
+    applyVolumes();
 
     return ctx;
 
@@ -762,7 +803,7 @@
 
     src.connect(filter);
     filter.connect(g);
-    g.connect(state.bus);
+    g.connect(state.natureBus);
 
     const stoppable = [];
 
@@ -914,14 +955,14 @@
 
     if (state.stopped) return;
 
-    let dest = state.bus;
+    let dest = state.natureBus;
     let pan = null;
 
     if (ctx.createStereoPanner) {
 
       pan = ctx.createStereoPanner();
       pan.pan.value = Math.random() * 1.5 - 0.75;
-      pan.connect(state.bus);
+      pan.connect(state.natureBus);
       dest = pan;
 
     }
@@ -995,7 +1036,7 @@
 
     src.connect(filter);
     filter.connect(g);
-    g.connect(state.bus);
+    g.connect(state.natureBus);
 
     src.start(t);
     src.stop(t + 4.6);
@@ -1011,7 +1052,7 @@
     og.gain.exponentialRampToValueAtTime(0.0001, t + 3.6);
 
     osc.connect(og);
-    og.connect(state.bus);
+    og.connect(state.natureBus);
 
     osc.start(t);
     osc.stop(t + 3.8);
@@ -1042,7 +1083,7 @@
 
     src.connect(filter);
     filter.connect(g);
-    g.connect(state.bus);
+    g.connect(state.natureBus);
 
     src.start(t);
     src.stop(t + 2.1);
@@ -1051,7 +1092,7 @@
 
       playBell(
         noteHz(name), t + 0.35 + i * 0.18, 0.8,
-        0.018 * strength, state.bus,
+        0.018 * strength, state.natureBus,
         { ratio: 3.2, index: 1.2, ring: 2.2 }
       );
 
@@ -1090,11 +1131,11 @@
       p.pan.setValueAtTime(-width, t);
       p.pan.linearRampToValueAtTime(width, t + 1.25);
       g.connect(p);
-      p.connect(state.bus);
+      p.connect(state.natureBus);
 
     } else {
 
-      g.connect(state.bus);
+      g.connect(state.natureBus);
 
     }
 
@@ -1105,7 +1146,7 @@
 
     playBell(
       noteHz(names[Math.floor(Math.random() * names.length)]),
-      t + 0.95, 0.7, 0.016 * strength, state.bus,
+      t + 0.95, 0.7, 0.016 * strength, state.natureBus,
       { ratio: 3.3, index: 1.1, ring: 2.2 }
     );
 
@@ -1206,9 +1247,13 @@
     const now = ctx.currentTime;
 
     const bus = ctx.createGain();
+    const natureBus = ctx.createGain();
     bus.gain.setValueAtTime(0.0001, now);
+    natureBus.gain.setValueAtTime(0.0001, now);
     bus.gain.exponentialRampToValueAtTime(1, now + 1.1);
-    bus.connect(master);
+    natureBus.gain.exponentialRampToValueAtTime(1, now + 1.1);
+    bus.connect(musicOutput);
+    natureBus.connect(natureOutput);
 
     const barSteps = theme.barBeats * 4;
     const stepDur = 60 / theme.bpm / 4;
@@ -1217,6 +1262,7 @@
       key,
       theme,
       bus,
+      natureBus,
       stepDur,
       barSteps,
       barDur: barSteps * stepDur,
@@ -1248,16 +1294,16 @@
     if (ctx) {
 
       const now = ctx.currentTime;
-      const g = st.bus.gain;
-      const current = Math.max(g.value, 0.0001);
-
-      try {
-
-        g.cancelScheduledValues(now);
-        g.setValueAtTime(current, now);
-        g.exponentialRampToValueAtTime(0.0001, now + Math.max(fade, 0.05));
-
-      } catch (e) {}
+      [st.bus, st.natureBus].forEach(output => {
+        if (!output) return;
+        const g = output.gain;
+        const current = Math.max(g.value, 0.0001);
+        try {
+          g.cancelScheduledValues(now);
+          g.setValueAtTime(current, now);
+          g.exponentialRampToValueAtTime(0.0001, now + Math.max(fade, 0.05));
+        } catch (e) {}
+      });
 
     }
 
@@ -1268,6 +1314,7 @@
       });
 
       try { st.bus.disconnect(); } catch (e) {}
+      try { st.natureBus.disconnect(); } catch (e) {}
 
     }, Math.max(fade, 0.05) * 1000 + 160);
 
@@ -1475,8 +1522,8 @@
     if (rbtn) {
 
       rbtn.textContent = isPlaying
-        ? '♬ Музыка вкл'
-        : '♫ Музыка';
+        ? 'Музыка вкл'
+        : 'Музыка';
 
     }
 
@@ -1489,7 +1536,7 @@
     if (btn) {
 
       btn.classList.toggle('active', isPlaying);
-      btn.textContent = isPlaying ? '♬' : '♫';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13M9 8l10-2"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>';
       btn.setAttribute('aria-pressed', String(isPlaying));
       btn.title = isPlaying
         ? 'Играет: «' + THEMES[currentWeather].title + '»'
@@ -1498,6 +1545,11 @@
     }
 
     syncRoomButton();
+
+    const modal = document.getElementById('modal');
+    if (modal && modal.classList.contains('open')) {
+      decorateWeatherModal();
+    }
 
   }
 
@@ -1529,7 +1581,7 @@
         if (typeof toast === 'function') {
 
           toast(
-            '♫ «' + meta.title + '» · ' + meta.ambienceName,
+            '«' + meta.title + '» · ' + meta.ambienceName,
             3000
           );
 
@@ -1552,7 +1604,7 @@
 
         if (typeof toast === 'function') {
 
-          toast('Музыкальная шкатулка спит ♫', 1600);
+          toast('Музыкальная шкатулка спит', 1600);
 
         }
 
@@ -1568,6 +1620,51 @@
 
     }
 
+  }
+
+  async function playInteraction(kind = 'heart') {
+    try {
+      ensureContext();
+      await ctx.resume();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const frequencies = { heart: 660, flower: 783.99, pet: 523.25, photo: 880, secret: 987.77 };
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(frequencies[kind] || 660, now);
+      osc.frequency.exponentialRampToValueAtTime((frequencies[kind] || 660) * 1.25, now + 0.12);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+      osc.connect(gain);
+      gain.connect(effectsOutput);
+      osc.start(now);
+      osc.stop(now + 0.34);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+    } catch (e) {}
+  }
+
+  async function playNote(frequency = 440, duration = 0.42) {
+    try {
+      ensureContext();
+      await ctx.resume();
+      const hz = Math.max(110, Math.min(1760, Number(frequency) || 440));
+      const length = Math.max(0.12, Math.min(1.5, Number(duration) || 0.42));
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(hz, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.09, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + length);
+      osc.connect(gain);
+      gain.connect(effectsOutput);
+      osc.start(now);
+      osc.stop(now + length + 0.03);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      return true;
+    } catch (e) { return false; }
   }
 
   window.toggleMusic = toggleMusic;
@@ -1627,7 +1724,7 @@
 
       }
 
-      hint.textContent = '♪ «' + meta.title + '»';
+      hint.textContent = '«' + meta.title + '»';
 
     });
 
@@ -1669,73 +1766,82 @@
 
   }
 
-  // Ловим выбор погоды и «Устроить звездопад» до обработчиков definitive.js
-  document.addEventListener('click', event => {
+  function decorateSettings() {
+    const anchor = document.getElementById('toggleRotation');
+    if (!anchor || document.getElementById('soundVolumeSettings')) return;
+    const paper = anchor.closest('.paper');
+    if (!paper) return;
 
-    const target =
-      event.target && event.target.closest
-        ? event.target.closest('[data-weather], #anniversaryAction')
-        : null;
+    const section = document.createElement('div');
+    section.id = 'soundVolumeSettings';
+    section.innerHTML = `
+      <div class="evo-section-title">Громкость</div>
+      <div class="evo-row sound-volume-row">
+        <label for="volumeMusic">Музыка</label>
+        <input id="volumeMusic" class="evo-range" data-volume="music" type="range" min="0" max="100" step="1">
+        <output for="volumeMusic"></output>
+      </div>
+      <div class="evo-row sound-volume-row">
+        <label for="volumeNature">Природа</label>
+        <input id="volumeNature" class="evo-range" data-volume="nature" type="range" min="0" max="100" step="1">
+        <output for="volumeNature"></output>
+      </div>
+      <div class="evo-row sound-volume-row">
+        <label for="volumeInteractions">Взаимодействия</label>
+        <input id="volumeInteractions" class="evo-range" data-volume="interactions" type="range" min="0" max="100" step="1">
+        <output for="volumeInteractions"></output>
+      </div>`;
+    const hand = paper.querySelector('.hand');
+    paper.insertBefore(section, hand || null);
 
-    if (!target) return;
-
-    const key =
-      target.id === 'anniversaryAction'
-        ? 'stars'
-        : target.dataset.weather;
-
-    if (!THEMES[key]) return;
-
-    const toastEl = document.getElementById('toast');
-    const before = toastEl ? toastEl.textContent.trim() : '';
-
-    const changed = key !== currentWeather;
-
-    setWeather(key);
-
-    if (changed && isPlaying) {
-
-      setTimeout(() => {
-
-        const el = document.getElementById('toast');
-
-        if (!el || typeof toast !== 'function') return;
-
-        const meta = THEMES[key];
-        const after = el.textContent.trim();
-        const base = after && after !== before ? after : '';
-
-        toast(
-          base
-            ? base + ' · ♪ «' + meta.title + '»'
-            : '♪ «' + meta.title + '» · ' + meta.ambienceName,
-          3000
-        );
-
-      }, 90);
-
-    }
-
-  }, true);
-
-  // Когда открывается любое окно — обновляем подписи
-  const modalEl = document.getElementById('modal');
-
-  if (modalEl && window.MutationObserver) {
-
-    new MutationObserver(() => {
-
-      if (!modalEl.classList.contains('open')) return;
-
-      decorateWeatherModal();
-      syncRoomButton();
-
-    }).observe(modalEl, {
-      attributes: true,
-      attributeFilter: ['class']
+    section.querySelectorAll('[data-volume]').forEach(input => {
+      const channel = input.dataset.volume;
+      const output = input.parentElement.querySelector('output');
+      const refresh = () => {
+        input.value = Math.round(volumes[channel] * 100);
+        output.textContent = input.value + '%';
+      };
+      refresh();
+      input.oninput = () => {
+        setVolume(channel, Number(input.value) / 100);
+        output.textContent = input.value + '%';
+      };
     });
-
   }
+
+  function decorateModal() {
+    decorateWeatherModal();
+    decorateSettings();
+    syncRoomButton();
+  }
+
+  window.addEventListener('evola:weather-change', event => {
+    const key = event.detail && event.detail.key;
+    if (!THEMES[key]) return;
+    setWeather(key);
+    decorateWeatherModal();
+  });
+
+  window.addEventListener('evola:modal-open', decorateModal);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx || !master) return;
+    const now = ctx.currentTime;
+    [[master, MASTER_LEVEL], [effectsOutput, volumes.interactions]].forEach(([output, level]) => {
+      if (!output) return;
+      const gain = output.gain;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(Math.max(gain.value, 0.0001), now);
+      gain.exponentialRampToValueAtTime(document.hidden ? 0.0001 : Math.max(0.0001, level), now + 0.35);
+    });
+    if (document.hidden) {
+      if (isPlaying) stopScheduler();
+    } else if (isPlaying) {
+      if (active) active.nextTime = now + 0.1;
+      startScheduler();
+      scheduleTick();
+    }
+  });
 
   const mainMusicButton = document.getElementById('music');
 
@@ -1752,6 +1858,10 @@
 
     toggle: toggleMusic,
     setWeather,
+    setVolume,
+    playInteraction,
+    playNote,
+    get volumes() { return Object.assign({}, volumes); },
 
     get playing() { return isPlaying; },
     get weather() { return currentWeather; },
@@ -1803,5 +1913,18 @@
     }))
 
   };
+
+  if (window.EVOLA) {
+    EVOLA.audio = window.evoSoundtrack;
+    EVOLA.weather = Object.assign(EVOLA.weather || {}, {
+      set(key) {
+        window.dispatchEvent(new CustomEvent('evola:weather-request', {
+          detail: { key }
+        }));
+      },
+      get current() { return currentWeather; },
+      themes: window.evoSoundtrack.themes
+    });
+  }
 
 })();

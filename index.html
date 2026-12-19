@@ -4,12 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport"
 content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#11162e">
+<meta name="theme-color" content="#142541">
+<meta name="description" content="Маленькая локальная вселенная для Евочки — планета, пионы, письма и моменты с Димочкой.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>EVOLA — Для Евочки</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 
 <style>
 :root {
@@ -170,6 +172,16 @@ button:focus-visible {
   width:46px;
   height:46px;
   font-size:21px;
+}
+
+.icon-button svg {
+  width:21px;
+  height:21px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
 
 .icon-button:hover {
@@ -342,7 +354,26 @@ button:focus-visible {
   font-size:23px;
   color:#f6b9c8;
   margin-top:28px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
 }
+
+.signature svg,
+.primary svg {
+  width:20px;
+  height:20px;
+  display:inline-block;
+  vertical-align:middle;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.primary svg { margin-left:8px; }
 
 .primary {
   background:linear-gradient(135deg,#b95175,#8b3054);
@@ -642,9 +673,9 @@ button:focus-visible {
 
     <div class="actions">
       <button class="icon-button glass" id="music"
-        aria-label="Переключить музыку">♫</button>
+        aria-label="Переключить музыку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13M9 8l10-2"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg></button>
       <button class="icon-button glass" id="day"
-        aria-label="Сменить время суток">☀</button>
+        aria-label="Сменить время суток"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
     </div>
   </header>
 
@@ -658,42 +689,52 @@ button:focus-visible {
     <span>↔</span> Вращай планету и нажимай на её жителей
   </div>
 
-  <nav class="dock glass">
-
-    <button id="homeBtn" class="selected">
-      <svg viewBox="0 0 24 24">
+  <nav class="dock glass" aria-label="Основная навигация">
+    <button id="homeBtn" class="selected" aria-label="Мир">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="8"/>
-        <ellipse cx="12" cy="12" rx="11" ry="4"
-          transform="rotate(-30 12 12)"/>
+        <ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-30 12 12)"/>
       </svg>
-      Мир
+      <span>Мир</span>
     </button>
 
-    <button id="mailBtn">
-      <svg viewBox="0 0 24 24">
+    <button id="mailBtn" aria-label="Письма">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="3" y="5" width="18" height="14" rx="3"/>
         <path d="m4 7 8 6 8-6"/>
       </svg>
-      Письма
+      <span>Письма</span>
       <i class="notification" id="mailDot"></i>
     </button>
 
-    <button id="gardenBtn">
-      <svg viewBox="0 0 24 24">
+    <button id="togetherBtn" class="together-nav" aria-label="Мы — Димочка и Евочка">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 20S3.5 15.4 3.5 9.3A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 8.5 1.6C20.5 15.4 12 20 12 20Z"/>
+      </svg>
+      <span>Мы</span>
+    </button>
+
+    <button id="gardenBtn" aria-label="Пионы и сад">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="9" r="2"/>
         <path d="M12 7C6 0 2 8 7 10C1 15 9 19 12 12C15 19 23 15 17 10C22 8 18 0 12 7Z"/>
         <path d="M12 13V22M12 19Q6 14 5 18Q7 22 12 21"/>
       </svg>
-      Пионы
+      <span>Пионы</span>
     </button>
 
-    <button id="secretBtn">
-      <svg viewBox="0 0 24 24">
-        <path d="M12 3 15 9 21 10 16 15 17 21 12 18 7 21 8 15 3 10 9 9Z"/>
+    <button id="moreBtn" aria-label="Ещё">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
+        <path d="M4 5h16M4 19h16" opacity=".45"/>
       </svg>
+      <span>Ещё</span>
+    </button>
+
+    <button id="secretBtn" style="display:none" aria-label="Секреты">
+      <svg viewBox="0 0 24 24"><path d="M12 3 15 9 21 10 16 15 17 21 12 18 7 21 8 15 3 10 9 9Z"/></svg>
       Секреты
     </button>
-
   </nav>
 </div>
 
@@ -719,11 +760,13 @@ button:focus-visible {
     </p>
 
     <div class="signature">
-      Надеюсь, тебе здесь понравится ♡
+      Надеюсь, тебе здесь понравится
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.5 15.4 3.5 9.3A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 8.5 1.6C20.5 15.4 12 20 12 20Z"/></svg>
     </div>
 
     <button class="primary" id="start">
-      Посмотреть, что ты натворил ⟶
+      Посмотреть, что ты натворил
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M14 6l6 6-6 6"/></svg>
     </button>
 
     <div id="loading-error">
@@ -746,7 +789,7 @@ aria-labelledby="modalTitle">
 
 <div id="toast" class="glass"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="vendor/three.min.js"></script>
 
 <script>
 'use strict';
@@ -956,10 +999,12 @@ function openModal(html) {
   $('modal').classList.add('open');
   document.querySelector('.paper').scrollTop=0;
   $('close').focus();
+  window.dispatchEvent(new CustomEvent('evola:modal-open'));
 }
 
 function closeModal() {
   $('modal').classList.remove('open');
+  window.dispatchEvent(new CustomEvent('evola:modal-close'));
 }
 
 $('close').onclick = closeModal;
@@ -2107,6 +2152,15 @@ function tap(x,y) {
   for(const hit of hits){
     if(hit.object===globe)break;
 
+    const ranges=hit.object.userData.evolaHitRanges;
+    if(ranges&&Number.isInteger(hit.faceIndex)){
+      const range=ranges.find(item=>hit.faceIndex>=item.start&&hit.faceIndex<item.end);
+      if(range&&range.target.userData.action){
+        range.target.userData.action.call(range.target,x,y);
+        return;
+      }
+    }
+
     let o=hit.object;
     while(o && o!==world){
       if(o.userData.action){
@@ -2119,7 +2173,7 @@ function tap(x,y) {
 }
 
 canvas.addEventListener('pointerdown',e=>{
-  if(!started)return;
+  if(!started || (window.EVOLA && EVOLA.state.worldSuspended))return;
 
   points.set(e.pointerId,{x:e.clientX,y:e.clientY});
   canvas.setPointerCapture(e.pointerId);
@@ -2206,7 +2260,9 @@ $('homeBtn').onclick=()=>{
 $('day').onclick=()=>{
   isDay=!isDay;
   $('sky').classList.toggle('day',isDay);
-  $('day').textContent=isDay?'☾':'☀';
+  $('day').innerHTML=isDay
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>';
 
   $('subtitle').textContent=isDay?
     'Сегодня все цветочки для тебя.':
@@ -2227,86 +2283,11 @@ $('greeting').textContent=
 // СОБСТВЕННАЯ МУЗЫКАЛЬНАЯ ШКАТУЛКА
 // ============================================================
 
-let audio=null;
-let master=null;
-let playing=false;
-let musicTimer=null;
-let musicIndex=0;
-
-const melody=[
-  659.25,783.99,880,783.99,
-  587.33,659.25,523.25,0,
-  587.33,659.25,783.99,987.77,
-  880,783.99,659.25,0,
-  523.25,659.25,783.99,880,
-  1046.5,987.77,880,783.99,
-  659.25,587.33,523.25,587.33,
-  659.25,0,523.25,0
-];
-
-function note(freq,duration,volume) {
-  if(!audio||!freq)return;
-
-  const now=audio.currentTime;
-  const osc=audio.createOscillator();
-  const gain=audio.createGain();
-
-  osc.type='sine';
-  osc.frequency.value=freq;
-
-  gain.gain.setValueAtTime(.0001,now);
-  gain.gain.exponentialRampToValueAtTime(volume,now+.05);
-  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
-
-  osc.connect(gain);
-  gain.connect(master);
-  osc.start(now);
-  osc.stop(now+duration+.02);
-}
-
 async function toggleMusic(){
-  try{
-    if(!audio){
-      const AudioContext=window.AudioContext||window.webkitAudioContext;
-      audio=new AudioContext();
-      master=audio.createGain();
-      master.gain.value=.25;
-      master.connect(audio.destination);
-    }
-
-    await audio.resume();
-    playing=!playing;
-
-    $('music').classList.toggle('active',playing);
-    $('music').textContent=playing?'♬':'♫';
-
-    clearInterval(musicTimer);
-
-    if(playing){
-      master.gain.setTargetAtTime(.25,audio.currentTime,.15);
-
-      const tick=()=>{
-        if(document.hidden)return;
-
-        note(melody[musicIndex%melody.length],1.9,.14);
-
-        if(musicIndex%8===0){
-          const bass=[130.81,146.83,110,130.81];
-          note(bass[Math.floor(musicIndex/8)%4],4.2,.072);
-        }
-
-        musicIndex++;
-      };
-
-      tick();
-      musicTimer=setInterval(tick,565);
-      toast('Музыкальная шкатулка включена ♫',2000);
-    }else{
-      master.gain.setTargetAtTime(.0001,audio.currentTime,.08);
-    }
-  }catch{
-    toast('Не получилось включить музыку в этом браузере.');
+  if(window.evoSoundtrack && typeof window.evoSoundtrack.toggle==='function'){
+    return window.evoSoundtrack.toggle();
   }
+  toast('Звук ещё загружается. Попробуй через секунду.',2200);
 }
 
 $('music').onclick=toggleMusic;
@@ -2359,6 +2340,11 @@ function animate(){
   requestAnimationFrame(animate);
 
   if(document.hidden)return;
+
+  if(window.EVOLA && EVOLA.state.worldSuspended){
+    prev=clock.getElapsedTime();
+    return;
+  }
 
   const t=clock.getElapsedTime();
   const dt=Math.min(.05,t-prev);
@@ -2483,6 +2469,7 @@ function animate(){
 
   fireLight.intensity=(.98+Math.sin(motionTime*7)*.12)*(1-dayMix*.62);
 
+  if(window.EVOLA) EVOLA.events.emit('frame',{time:t,dt});
   renderer.render(scene,camera);
 }
 
@@ -2493,12 +2480,25 @@ animate();
 
 <link rel="stylesheet" href="upgrade.css">
 <link rel="stylesheet" href="definitive.css">
+<link rel="stylesheet" href="together.css">
+<link rel="stylesheet" href="experience.css">
+<link rel="stylesheet" href="house3d.css">
 
+<script src="core.js"></script>
 <script src="room.js"></script>
 <script src="upgrade.js"></script>
 <script src="bouquet.js"></script>
 <script src="definitive.js"></script>
 <script src="soundtrack.js"></script>
+<script src="album.js"></script>
+<script src="garden.js"></script>
+<script src="characters.js"></script>
+<script src="together.js"></script>
+<script src="optimize.js"></script>
+<script src="world-details.js"></script>
+<script src="experience.js"></script>
+<script src="house3d.js"></script>
+<script src="pwa.js"></script>
 
 </body>
 </html>

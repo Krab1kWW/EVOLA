@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="space" cx="38%" cy="28%" r="80%"><stop stop-color="#314d68"/><stop offset="1" stop-color="#142541"/></radialGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9ac36d"/><stop offset="1" stop-color="#477a46"/></linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b92b50"/><stop offset="1" stop-color="#64132d"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#space)"/>
+  <g fill="#e8bf7b"><circle cx="92" cy="100" r="5"/><circle cx="420" cy="112" r="4"/><circle cx="448" cy="286" r="5"/><circle cx="70" cy="330" r="4"/></g>
+  <path d="M70 284c0-125 82-202 186-202s186 77 186 202c0 105-83 158-186 158S70 389 70 284Z" fill="url(#grass)"/>
+  <path d="M70 319c58 32 111 38 186 38 75 0 128-6 186-38-12 78-91 121-186 121S82 397 70 319Z" fill="#3d6746" opacity=".65"/>
+  <path d="M179 260 256 194l77 66v105H179Z" fill="#fff0d5"/>
+  <path d="m153 266 103-91 103 91-24 22-79-67-79 67Z" fill="url(#roof)"/>
+  <path d="M239 365v-70h36v70" fill="#7b4a3d"/>
+  <g fill="#e8bf7b"><rect x="193" y="281" width="28" height="32" rx="4"/><rect x="293" y="281" width="28" height="32" rx="4"/></g>
+  <g stroke="#477a46" stroke-width="8" stroke-linecap="round"><path d="M128 355v-54M384 355v-54M112 398v-38M400 398v-38"/></g>
+  <g fill="#d73a68"><circle cx="128" cy="292" r="25"/><circle cx="384" cy="292" r="25"/><circle cx="112" cy="352" r="19"/><circle cx="400" cy="352" r="19"/></g>
+  <g fill="#f2a5b4"><circle cx="118" cy="282" r="12"/><circle cx="139" cy="283" r="12"/><circle cx="128" cy="303" r="12"/><circle cx="374" cy="282" r="12"/><circle cx="395" cy="283" r="12"/><circle cx="384" cy="303" r="12"/></g>
+  <path d="M256 149c-14-23-52-5-42 20 8 20 42 39 42 39s34-19 42-39c10-25-28-43-42-20Z" fill="#e8bf7b" stroke="#fff0c7" stroke-width="5"/>
+</svg>

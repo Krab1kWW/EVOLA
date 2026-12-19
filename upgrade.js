@@ -312,6 +312,8 @@
       '#ffd575', true
     );
 
+    lanternGlass.userData.evolaDynamic = true;
+
     for (const a of [-1, 1]) {
 
       for (const b of [-1, 1]) {
@@ -613,6 +615,8 @@
     p.castShadow = false;
     p.receiveShadow = false;
 
+    p.userData.evolaDynamic = true;
+
     fallingPetals.push({
 
       mesh: p,
@@ -764,9 +768,21 @@
 
   const dayIcon = $('day');
 
+  function refreshGreeting() {
+
+    const currentHour = new Date().getHours();
+    $('greeting').textContent = atmosphere === 1
+      ? (currentHour < 12 ? 'Доброе утро, Евочка' : 'Добрый день, Евочка')
+      : atmosphere === 2
+        ? 'Добрый вечер, Евочка'
+        : (currentHour < 5 ? 'Доброй ночи, Евочка' : 'Добрый вечер, Евочка');
+
+  }
+
   function setAtmosphere(mode) {
 
     atmosphere = mode;
+    refreshGreeting();
 
     isDay = mode === 1;
 
@@ -843,6 +859,8 @@
     setAtmosphere(savedAtmosphere);
 
   }
+
+  refreshGreeting();
 
   /* ========================================================
      12. КАРТА ПЛАНЕТЫ
@@ -1576,7 +1594,17 @@
 
       }, 15000);
 
-      toast('Фотография готова ♡', 2000);
+      if (window.EVOLA && EVOLA.album) {
+        EVOLA.album.add(blob, {
+          title: 'Маленький мир Евочки',
+          kind: 'planet',
+          caption: 'Первый закат на нашей маленькой планете.'
+        }).then(record => {
+          toast(record.volatile ? 'PNG сохранён; альбом доступен до перезагрузки.' : 'Фотография готова и уже в альбоме ♡', 2400);
+        }).catch(() => toast('Фотография готова ♡', 2000));
+      } else {
+        toast('Фотография готова ♡', 2000);
+      }
 
     }, 'image/png');
 
