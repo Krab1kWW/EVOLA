@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#11162e">
+<title>EVOLA — Для Евочки</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --cream:#fff3e4;
+  --pink:#f6b9c8;
+  --wine:#9f365b;
+  --glass:rgba(25,30,54,.55);
+  --border:rgba(255,255,255,.14);
+}
+
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,body {
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#11162e;
+  color:var(--cream);
+  font-family:'Manrope',sans-serif;
+}
+
+body {
+  user-select:none;
+  overscroll-behavior:none;
+}
+
+button {
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+  border:none;
+  outline:none;
+  background:none;
+  transition:transform .25s,background .25s;
+}
+
+button:active {
+  transform:scale(.91);
+}
+
+button:focus-visible {
+  outline:2px solid #ffccdf;
+  outline-offset:5px;
+}
+
+#sky {
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 50% 48%,#42446d 0%,#242b50 42%,#10152e 78%,#0c1125 100%);
+  transition:background 1.8s;
+}
+
+#sky.day {
+  background:
+    radial-gradient(ellipse at 50% 60%,#ffe2bb,#f7c4b6 35%,#a6b9d7 75%,#8399c4);
+}
+
+#scene {
+  position:fixed;
+  inset:0;
+  touch-action:none;
+}
+
+#scene canvas {
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+#vignette {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(9,11,28,.25));
+}
+
+#interface {
+  position:fixed;
+  inset:0;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 1.3s;
+}
+
+#interface.visible {
+  opacity:1;
+}
+
+#interface.visible button {
+  pointer-events:auto;
+}
+
+.topbar {
+  position:absolute;
+  top:max(24px,env(safe-area-inset-top));
+  left:32px;
+  right:32px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  text-shadow:0 2px 16px #11163150;
+}
+
+.logo {
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  border:1px solid #ffffff48;
+  border-radius:50%;
+  font-family:'Cormorant Garamond',serif;
+  font-size:31px;
+  font-style:italic;
+  background:#ffffff0d;
+}
+
+.brand-name {
+  letter-spacing:6px;
+  font-size:15px;
+  font-weight:600;
+}
+
+.brand-caption {
+  font-size:10px;
+  opacity:.63;
+  margin-top:4px;
+  letter-spacing:.7px;
+}
+
+.actions {
+  display:flex;
+  gap:9px;
+}
+
+.glass {
+  background:var(--glass);
+  border:1px solid var(--border);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  box-shadow:0 8px 30px #090b211f;
+}
+
+.icon-button {
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  width:46px;
+  height:46px;
+  font-size:21px;
+}
+
+.icon-button:hover {
+  background:#ffffff25;
+}
+
+.icon-button.active {
+  background:#a14367aa;
+}
+
+#headline {
+  position:absolute;
+  top:14%;
+  left:0;
+  width:100%;
+  text-align:center;
+  text-shadow:0 3px 20px #11163166;
+}
+
+.eyebrow {
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:4px;
+  opacity:.75;
+}
+
+#headline h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-weight:500;
+  font-size:clamp(30px,4.1vw,54px);
+  margin:6px 0;
+  line-height:1;
+}
+
+#headline p {
+  font-size:12px;
+  opacity:.74;
+  margin:9px 0;
+}
+
+#hint {
+  position:absolute;
+  bottom:137px;
+  width:100%;
+  text-align:center;
+  font-size:11px;
+  letter-spacing:.35px;
+  opacity:.73;
+  transition:opacity .6s;
+  text-shadow:0 2px 8px #111632;
+}
+
+#hint span {
+  display:inline-block;
+  margin-right:6px;
+  animation:hintMove 2.5s infinite;
+}
+
+@keyframes hintMove {
+  0%,100% { transform:translateX(-3px) }
+  50% { transform:translateX(3px) }
+}
+
+.dock {
+  position:absolute;
+  bottom:max(28px,env(safe-area-inset-bottom));
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  padding:7px;
+  gap:4px;
+  border-radius:27px;
+}
+
+.dock button {
+  min-width:80px;
+  height:65px;
+  padding:7px 14px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  border-radius:21px;
+  font-size:10px;
+  opacity:.8;
+  position:relative;
+}
+
+.dock button:hover,
+.dock button.selected {
+  background:#ffffff17;
+  opacity:1;
+}
+
+.dock svg {
+  width:23px;
+  height:23px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.notification {
+  width:7px;
+  height:7px;
+  background:#ffb1c9;
+  position:absolute;
+  top:9px;
+  right:20px;
+  border-radius:50%;
+  box-shadow:0 0 9px #ff8bb5;
+}
+
+.intro {
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  background:
+    radial-gradient(ellipse at 50% 45%,#29315cef,#11162dfc 75%);
+  animation:fadeIn 1s;
+  transition:opacity 1.2s,visibility 1.2s;
+}
+
+.intro.gone {
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+
+.intro-content {
+  padding:32px;
+  max-width:550px;
+}
+
+.intro .ornament {
+  color:#f9c5cf;
+  font-size:33px;
+  margin-bottom:20px;
+  animation:float 3.5s ease-in-out infinite;
+}
+
+.intro .small {
+  letter-spacing:6px;
+  font-size:10px;
+  opacity:.65;
+}
+
+.intro h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(64px,12vw,104px);
+  font-weight:500;
+  line-height:1;
+  margin:20px 0 24px;
+}
+
+.intro p {
+  line-height:1.95;
+  color:#e7e1ec;
+  font-size:15px;
+}
+
+.intro .signature {
+  font-family:'Caveat',cursive;
+  font-size:23px;
+  color:#f6b9c8;
+  margin-top:28px;
+}
+
+.primary {
+  background:linear-gradient(135deg,#b95175,#8b3054);
+  box-shadow:0 8px 36px #a63d6760;
+  color:#fff6ed;
+  padding:17px 32px;
+  font-weight:600;
+  font-size:13px;
+  border-radius:30px;
+  margin-top:30px;
+}
+
+.primary:hover {
+  transform:translateY(-3px);
+  box-shadow:0 10px 40px #b83c7477;
+}
+
+.intro-date {
+  position:absolute;
+  bottom:30px;
+  font-size:11px;
+  letter-spacing:3px;
+  opacity:.5;
+}
+
+@keyframes float {
+  0%,100% { transform:translateY(0) }
+  50% { transform:translateY(-8px) }
+}
+
+@keyframes fadeIn {
+  from { opacity:0 }
+  to { opacity:1 }
+}
+
+#modal {
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:#0b102b80;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  z-index:30;
+  opacity:0;
+  visibility:hidden;
+  transition:.35s;
+  pointer-events:none;
+}
+
+#modal.open {
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+
+.paper {
+  width:min(100%,445px);
+  max-height:82dvh;
+  overflow:auto;
+  border-radius:30px;
+  padding:38px 32px;
+  background:
+    radial-gradient(ellipse at top right,#f7d6dc77,transparent 60%),
+    #fff7eb;
+  color:#443346;
+  position:relative;
+  box-shadow:0 25px 90px #070a264d;
+  transform:translateY(22px) scale(.94);
+  transition:transform .45s cubic-bezier(.2,.8,.3,1.15);
+}
+
+#modal.open .paper {
+  transform:translateY(0) scale(1);
+}
+
+.close {
+  position:absolute;
+  top:17px;
+  right:17px;
+  border-radius:50%;
+  width:34px;
+  height:34px;
+  background:#462c4010;
+  color:#815569;
+  font-size:22px;
+}
+
+.paper .symbol {
+  font-family:serif;
+  font-size:34px;
+  color:#a34465;
+  margin-bottom:15px;
+}
+
+.paper h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:36px;
+  font-weight:600;
+  line-height:1.1;
+  margin:0 0 20px;
+}
+
+.paper p {
+  font-size:14px;
+  line-height:1.95;
+  white-space:pre-line;
+  user-select:text;
+}
+
+.paper .hand {
+  font-family:'Caveat',cursive;
+  font-size:24px;
+  color:#9a4160;
+  margin-top:23px;
+}
+
+.paper .primary {
+  margin-top:17px;
+}
+
+.letter-button {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  width:100%;
+  padding:16px 13px;
+  margin-top:9px;
+  border-radius:16px;
+  background:#9c41600c;
+  border:1px solid #9c41601c;
+  color:#5c3e50;
+  text-align:left;
+  font-size:13px;
+}
+
+.letter-button:hover {
+  background:#9c41601b;
+}
+
+.letter-button span {
+  color:#a34465;
+  font-size:22px;
+}
+
+#toast {
+  position:fixed;
+  left:50%;
+  top:26%;
+  transform:translate(-50%,15px);
+  padding:14px 23px;
+  border-radius:24px;
+  color:#fdf1e8;
+  max-width:85vw;
+  width:max-content;
+  text-align:center;
+  font-size:13px;
+  line-height:1.6;
+  transition:.35s;
+  opacity:0;
+  pointer-events:none;
+  z-index:10;
+}
+
+#toast.show {
+  opacity:1;
+  transform:translate(-50%,0);
+}
+
+.heart {
+  position:fixed;
+  z-index:15;
+  pointer-events:none;
+  color:#ffb5ce;
+  text-shadow:0 0 15px #ea6796;
+  animation:heartUp 1.5s ease-out forwards;
+}
+
+@keyframes heartUp {
+  from {
+    transform:translate(0,0) scale(.3);
+    opacity:0;
+  }
+  20% {opacity:1}
+  to {
+    transform:translate(var(--dx),-110px) scale(1.35) rotate(18deg);
+    opacity:0;
+  }
+}
+
+.progress {
+  height:7px;
+  background:#a344651a;
+  border-radius:10px;
+  overflow:hidden;
+  margin:16px 0;
+}
+
+.progress i {
+  display:block;
+  height:100%;
+  border-radius:10px;
+  background:#aa4d6d;
+}
+
+.secret-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.secret-item {
+  text-align:center;
+  padding:16px 5px;
+  border-radius:15px;
+  background:#a344650d;
+  font-size:11px;
+  line-height:1.6;
+}
+
+.secret-item b {
+  display:block;
+  font-size:23px;
+  color:#a34465;
+}
+
+#loading-error {
+  display:none;
+  color:#ffd3d3;
+  font-size:13px;
+  max-width:300px;
+  margin:15px auto;
+}
+
+@media(max-width:600px) {
+  .topbar {
+    left:18px;
+    right:18px;
+    top:max(20px,env(safe-area-inset-top));
+  }
+
+  .logo {
+    width:37px;
+    height:37px;
+    font-size:26px;
+  }
+
+  .brand {gap:9px}
+  .brand-name {font-size:13px;letter-spacing:4px}
+  .brand-caption {font-size:9px}
+  .icon-button {width:41px;height:41px}
+  #headline {top:15%}
+  .dock {bottom:max(21px,env(safe-area-inset-bottom))}
+  .dock button {min-width:68px;padding:6px 11px}
+  #hint {bottom:121px}
+  .paper {padding:32px 26px}
+  .paper h2 {font-size:33px}
+}
+
+@media(max-height:620px) {
+  #headline {display:none}
+  #hint {display:none}
+  .dock {bottom:12px}
+  .dock button {height:49px}
+  .intro h1 {font-size:54px}
+  .intro p {font-size:13px}
+  .intro .ornament {display:none}
+  .intro-date {display:none}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="sky"></div>
+<div id="scene"></div>
+<div id="vignette"></div>
+
+<div id="interface">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div>
+        <div class="brand-name">EVOLA</div>
+        <div class="brand-caption">Маленький мир Евочки</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="icon-button glass" id="music"
+        aria-label="Переключить музыку">♫</button>
+      <button class="icon-button glass" id="day"
+        aria-label="Сменить время суток">☀</button>
+    </div>
+  </header>
+
+  <div id="headline">
+    <div class="eyebrow">23 ноября · наша маленькая история</div>
+    <h1 id="greeting">Добрый вечер, Евочка</h1>
+    <p id="subtitle">Сегодня здесь особенно уютно.</p>
+  </div>
+
+  <div id="hint">
+    <span>↔</span> Вращай планету и нажимай на её жителей
+  </div>
+
+  <nav class="dock glass">
+
+    <button id="homeBtn" class="selected">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8"/>
+        <ellipse cx="12" cy="12" rx="11" ry="4"
+          transform="rotate(-30 12 12)"/>
+      </svg>
+      Мир
+    </button>
+
+    <button id="mailBtn">
+      <svg viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="3"/>
+        <path d="m4 7 8 6 8-6"/>
+      </svg>
+      Письма
+      <i class="notification" id="mailDot"></i>
+    </button>
+
+    <button id="gardenBtn">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="9" r="2"/>
+        <path d="M12 7C6 0 2 8 7 10C1 15 9 19 12 12C15 19 23 15 17 10C22 8 18 0 12 7Z"/>
+        <path d="M12 13V22M12 19Q6 14 5 18Q7 22 12 21"/>
+      </svg>
+      Пионы
+    </button>
+
+    <button id="secretBtn">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 3 15 9 21 10 16 15 17 21 12 18 7 21 8 15 3 10 9 9Z"/>
+      </svg>
+      Секреты
+    </button>
+
+  </nav>
+</div>
+
+<div class="intro" id="intro">
+  <div class="intro-content">
+
+    <div class="ornament">✧</div>
+
+    <div class="small">
+      ОДНА МАЛЕНЬКАЯ ВСЕЛЕННАЯ
+    </div>
+
+    <h1>Евочка.</h1>
+
+    <p>
+      Я тут немножко увлёкся,<br>
+      пока придумывал, как тебя порадовать.
+    </p>
+
+    <p>
+      И, кажется, случайно создал<br>
+      для тебя целую планету.
+    </p>
+
+    <div class="signature">
+      Надеюсь, тебе здесь понравится ♡
+    </div>
+
+    <button class="primary" id="start">
+      Посмотреть, что ты натворил ⟶
+    </button>
+
+    <div id="loading-error">
+      Не удалось загрузить планету.
+      Проверь подключение к интернету
+      и обнови страницу.
+    </div>
+
+  </div>
+  <div class="intro-date">23 НОЯБРЯ</div>
+</div>
+
+<div id="modal" role="dialog" aria-modal="true"
+aria-labelledby="modalTitle">
+  <article class="paper">
+    <button class="close" id="close" aria-label="Закрыть">×</button>
+    <div id="modalContent"></div>
+  </article>
+</div>
+
+<div id="toast" class="glass"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+window.addEventListener('error', () => {
+  if (!$('intro').classList.contains('gone')) {
+    $('loading-error').style.display = 'block';
+  }
+});
+
+if (!window.THREE) {
+  $('loading-error').style.display = 'block';
+  throw new Error('Three.js unavailable');
+}
+
+// ============================================================
+// НАСТРОЙКИ
+// ============================================================
+
+const T = THREE;
+const PI = Math.PI;
+const TAU = PI * 2;
+const R = 4.65;
+const mobile = innerWidth < 760;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let seed = 2311;
+
+function random() {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+
+const rand = (a,b) => a + random() * (b-a);
+const pick = a => a[Math.floor(random()*a.length)];
+
+function read(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem('evola_' + key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function save(key,value) {
+  try {
+    localStorage.setItem('evola_' + key,JSON.stringify(value));
+  } catch {}
+}
+
+let started = false;
+let startTime = 0;
+let isDay = false;
+let dayMix = 0;
+let toastTimer;
+let petTime = 0;
+let catTime = 0;
+let dragOccurred = false;
+let selectedFlower = Number(read('flowers',0)) || 0;
+
+const secrets = [
+  ['Домик','⌂'],
+  ['Бублик','♧'],
+  ['Плюша','♡'],
+  ['Пионы','✿'],
+  ['Озеро','≈'],
+  ['Костёр','♨'],
+  ['Почта','✉'],
+  ['Дерево','♤'],
+  ['Облака','☁']
+];
+
+const found = new Set(read('secrets',[]));
+
+function discover(index) {
+  if(found.has(index)) return;
+  found.add(index);
+  save('secrets',[...found]);
+}
+
+function toast(text,delay=3300) {
+  clearTimeout(toastTimer);
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+
+  toastTimer = setTimeout(()=>{
+    $('toast').classList.remove('show');
+  },delay);
+}
+
+function hearts(x,y,count=6) {
+  for(let i=0;i<count;i++) {
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.textContent = pick(['♡','♥','✧']);
+    h.style.left = (x+rand(-15,15))+'px';
+    h.style.top = (y+rand(-12,12))+'px';
+    h.style.fontSize = rand(13,26)+'px';
+    h.style.setProperty('--dx',rand(-67,67)+'px');
+    h.style.animationDelay = (i*.07)+'s';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),2300);
+  }
+}
+
+// ============================================================
+// ПИСЬМА И КОМПЛИМЕНТЫ
+// ============================================================
+
+const letters = [
+  {
+    title:'Просто так',
+    text:`Евочка, я сделал всё это не потому, что сегодня какой-то особенный день.
+
+Мне просто захотелось сделать тебе приятно.
+
+Ты настолько нежная, добрая, заботливая и милая, что иногда мне хочется собрать для тебя всё самое хорошее, что есть в этом мире.
+
+Пока получилось создать только маленькую планету.
+
+Надеюсь, тебе здесь понравится.`
+  },
+  {
+    title:'23 ноября',
+    text:`Удивительно, как обычный день может вдруг стать особенным.
+
+До 23 ноября я даже не знал, что где-то в тысяче километров от меня есть настолько замечательная девочка.
+
+А теперь вот сижу и создаю для неё целую планету.
+
+Как же хорошо, что мы познакомились.`
+  },
+  {
+    title:'Когда тебе грустно',
+    text:`Евочка, если сегодня не самый лучший день, то можно просто немного отдохнуть.
+
+Необязательно всегда со всем справляться, всё успевать и быть в хорошем настроении.
+
+Я бы сейчас принёс тебе что-нибудь вкусное, укутал в плед и просто побыл рядом.
+
+А пока поручаю эту ответственную задачу Бублику и Плюше.`
+  },
+  {
+    title:'Маленькое признание',
+    text:`Мне нравится, какая ты.
+
+Твоя нежность. Твоя забота. Твоя доброта. То, какой милой ты можешь быть.
+
+И, конечно, то, насколько ты красивая.
+
+Знаешь, если бы меня попросили придумать свой идеал, я бы всё равно просто начал рассказывать о тебе.`
+  },
+  {
+    title:'Когда-нибудь',
+    text:`Я могу создать для тебя маленький домик, посадить тысячу пионов и зажечь целое небо звёзд.
+
+Но больше всего мне хочется однажды просто оказаться рядом с тобой.
+
+Погулять. Посмотреть на закат. Купить тебе цветы.
+
+И хотя бы ненадолго забыть про эти тысячу километров.`
+  },
+  {
+    title:'Совершенно секретное',
+    text:`На этой планете обнаружена одна серьёзная проблема.
+
+Здесь есть красивые цветы, уютный домик, невероятные закаты, милейшие животные и целое небо звёзд.
+
+Но всё равно самое красивое здесь — ты.
+
+Я пытался исправить.
+
+Не получилось.`
+  }
+];
+
+const compliments = [
+  'Этот пион — за твою невероятную нежность.',
+  'Мне очень нравится, какая ты заботливая.',
+  'Ты красивее всех цветов на этой планете.',
+  'Знаешь, ты удивительно добрая.',
+  'Я бы сейчас подарил тебе настоящие пионы.',
+  'Улыбнись немножко. Тебе очень идёт.',
+  'Как же мне повезло однажды познакомиться с тобой.',
+  'Ты — очень хорошая причина улыбаться.',
+  'Даже на расстоянии ты умеешь делать мой день лучше.',
+  'Ты такая милая, что это уже немножко нечестно.',
+  'Идеальных людей не бывает. А потом появилась ты.',
+  'Мне нравится, что ты просто есть.',
+  'Один маленький пион для одной невероятной Евочки.',
+  'Ты заслуживаешь самых тёплых объятий.',
+  'Как же хочется увидеть твою улыбку вживую.',
+  'Этот цветочек выбрал тебя сам. У него хороший вкус.',
+  'В этом саду ещё много цветов. И все они твои.',
+  'Официально разрешаю тебе сегодня ничего не делать.',
+  'Ты прекрасна даже тогда, когда сама этого не замечаешь.',
+  'Если бы нежность была человеком, её звали бы Ева.',
+  'Ты делаешь этот мир чуточку добрее.',
+  'Мне нравится твоя улыбка. Даже когда я её только представляю.',
+  'Вот тебе ещё один пион. Просто потому что ты Евочка.'
+];
+
+function openModal(html) {
+  $('modalContent').innerHTML = html;
+  $('modal').classList.add('open');
+  document.querySelector('.paper').scrollTop=0;
+  $('close').focus();
+}
+
+function closeModal() {
+  $('modal').classList.remove('open');
+}
+
+$('close').onclick = closeModal;
+
+$('modal').addEventListener('click',e=>{
+  if(e.target === $('modal')) closeModal();
+});
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+});
+
+function message(title,text,symbol='♡',sign='Для тебя, Евочка.') {
+  openModal(`
+    <div class="symbol">${symbol}</div>
+    <h2 id="modalTitle">${title}</h2>
+    <p>${text}</p>
+    <div class="hand">${sign}</div>
+  `);
+}
+
+function showLetters() {
+  discover(6);
+  $('mailDot').style.display='none';
+  save('mailRead',true);
+
+  openModal(`
+    <div class="symbol">✉</div>
+    <h2 id="modalTitle">Письма для тебя</h2>
+    <p>Я оставил здесь несколько маленьких посланий.</p>
+    ${letters.map((l,i)=>`
+      <button class="letter-button" data-letter="${i}">
+        <span>♡</span>${l.title}
+      </button>
+    `).join('')}
+    <div class="hand">Читай, когда захочется.</div>
+  `);
+
+  document.querySelectorAll('[data-letter]').forEach(b=>{
+    b.onclick=()=>showLetter(Number(b.dataset.letter));
+  });
+}
+
+function showLetter(i) {
+  const l = letters[i];
+  openModal(`
+    <div class="symbol">♡</div>
+    <h2 id="modalTitle">${l.title}</h2>
+    <p>${l.text}</p>
+    <div class="hand">С теплом, для Евочки ♡</div>
+    <button class="letter-button" id="backLetter">
+      ← Остальные письма
+    </button>
+  `);
+
+  $('backLetter').onclick=showLetters;
+}
+
+function showGarden() {
+  discover(3);
+
+  openModal(`
+    <div class="symbol">✿</div>
+    <h2 id="modalTitle">Твои пионы</h2>
+    <p>${compliments[selectedFlower % compliments.length]}</p>
+    <div class="hand">Ещё один цветочек для тебя.</div>
+    <button class="primary" id="anotherFlower">Сорвать ещё один пион</button>
+    <p style="font-size:11px;opacity:.55">
+      Собрано цветов: ${selectedFlower+1}
+    </p>
+  `);
+
+  selectedFlower++;
+  save('flowers',selectedFlower);
+
+  $('anotherFlower').onclick=e=>{
+    hearts(e.clientX,e.clientY);
+    showGarden();
+  };
+}
+
+function showSecrets() {
+  openModal(`
+    <div class="symbol">✧</div>
+    <h2 id="modalTitle">Маленькие открытия</h2>
+    <p>На планете спрятаны сюрпризы. Нажимай на разные предметы, чтобы найти их.</p>
+    <div class="progress">
+      <i style="width:${found.size/secrets.length*100}%"></i>
+    </div>
+    <p>${found.size} из ${secrets.length} найдено</p>
+    <div class="secret-grid">
+      ${secrets.map((s,i)=>`
+        <div class="secret-item">
+          <b>${found.has(i)?s[1]:'?'}</b>
+          ${found.has(i)?s[0]:'Секрет'}
+        </div>
+      `).join('')}
+    </div>
+    ${found.size===secrets.length?
+      '<button class="primary" id="finalLetter">Открыть последнее письмо</button>':
+      '<div class="hand">Тебя ждёт ещё кое-что…</div>'}
+  `);
+
+  if($('finalLetter')) {
+    $('finalLetter').onclick=()=>{
+      message('Ты всё нашла!',
+      `Евочка, я очень надеюсь, что эта маленькая планета смогла подарить тебе хотя бы одну улыбку.
+
+Потому что именно ради неё я всё это и придумал.
+
+В этом мире есть домик, цветы, звёзды, щенок и кошечка.
+
+Но самое чудесное, что случилось с этим миром, — это то, что ты в него заглянула.`,
+      '✧','Спасибо, что ты есть. ♡');
+    };
+  }
+}
+
+if(read('mailRead',false)) $('mailDot').style.display='none';
+
+$('mailBtn').onclick=showLetters;
+$('gardenBtn').onclick=showGarden;
+$('secretBtn').onclick=showSecrets;
+
+// ============================================================
+// THREE.JS
+// ============================================================
+
+const renderer = new T.WebGLRenderer({
+  alpha:true,
+  antialias:true,
+  powerPreference:'high-performance'
+});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile?1.65:2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.toneMapping=T.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+
+$('scene').appendChild(renderer.domElement);
+
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(43,innerWidth/innerHeight,.1,180);
+
+const world = new T.Group();
+const planet = new T.Group();
+scene.add(world);
+world.add(planet);
+
+const hemi = new T.HemisphereLight(0xffe5ed,0x495283,.98);
+scene.add(hemi);
+
+const key = new T.DirectionalLight(0xffdfce,1.9);
+key.position.set(7,13,8);
+key.castShadow=true;
+key.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
+key.shadow.camera.left=-9;
+key.shadow.camera.right=9;
+key.shadow.camera.top=10;
+key.shadow.camera.bottom=-8;
+key.shadow.camera.near=.1;
+key.shadow.camera.far=40;
+key.shadow.bias=-.0005;
+key.shadow.normalBias=.024;
+scene.add(key);
+
+const rim = new T.DirectionalLight(0xa2b9ff,1.15);
+rim.position.set(-8,5,-8);
+scene.add(rim);
+
+const fill = new T.DirectionalLight(0xefaccf,.42);
+fill.position.set(-4,2,7);
+scene.add(fill);
+
+const materialCache = new Map();
+const geoCache = new Map();
+
+function material(color,light=false) {
+  const id=color+'_'+light;
+  if(!materialCache.has(id)) {
+    materialCache.set(id,light?
+      new T.MeshBasicMaterial({color}):
+      new T.MeshStandardMaterial({
+        color,
+        roughness:.88,
+        metalness:0,
+        flatShading:true
+      })
+    );
+  }
+  return materialCache.get(id);
+}
+
+function geometry(key,make) {
+  if(!geoCache.has(key)) geoCache.set(key,make());
+  return geoCache.get(key);
+}
+
+function group(parent,x=0,y=0,z=0) {
+  const g = new T.Group();
+  g.position.set(x,y,z);
+  parent.add(g);
+  return g;
+}
+
+function mesh(parent,geo,color,x,y,z,sx=1,sy=1,sz=1,light=false) {
+  const m = new T.Mesh(geo,material(color,light));
+  m.position.set(x,y,z);
+  m.scale.set(sx,sy,sz);
+  m.castShadow=!light;
+  m.receiveShadow=!light;
+  parent.add(m);
+  return m;
+}
+
+function box(p,x,y,z,w,h,d,c,light=false) {
+  return mesh(p,geometry('box',()=>new T.BoxGeometry(1,1,1)),
+    c,x,y,z,w,h,d,light);
+}
+
+function ball(p,x,y,z,w,h,d,c,detail=0,light=false) {
+  return mesh(p,geometry('ball'+detail,()=>new T.IcosahedronGeometry(1,detail)),
+    c,x,y,z,w,h,d,light);
+}
+
+function cylinder(p,x,y,z,rt,rb,h,c,n=8) {
+  const ratio=rb ? rt/rb : 1;
+  const id='c'+n+'_'+ratio.toFixed(3);
+  return mesh(p,geometry(id,()=>new T.CylinderGeometry(ratio,1,1,n)),
+    c,x,y,z,rb,h,rb);
+}
+
+const up = new T.Vector3(0,1,0);
+
+function surface(parent,x,z,height=0) {
+  const g=group(parent);
+  const d=Math.sqrt(x*x+z*z);
+  const theta=d/R;
+  const normal = d===0 ?
+    new T.Vector3(0,1,0) :
+    new T.Vector3(
+      Math.sin(theta)*x/d,
+      Math.cos(theta),
+      Math.sin(theta)*z/d
+    );
+
+  g.position.copy(normal).multiplyScalar(R+height);
+  g.quaternion.setFromUnitVectors(up,normal);
+  return g;
+}
+
+function interactive(g,fn) {
+  g.userData.action=fn;
+  return g;
+}
+
+// ============================================================
+// ОСНОВА ПЛАНЕТЫ
+// ============================================================
+
+const globeGeo = new T.IcosahedronGeometry(R,5);
+const globeColors = [];
+const gp=globeGeo.attributes.position;
+
+for(let i=0;i<gp.count;i+=3) {
+  const y=(gp.getY(i)+gp.getY(i+1)+gp.getY(i+2))/3/R;
+
+  let palette;
+
+  if(y>.48) {
+    palette=['#8db77a','#91bc81','#93ba7b','#86af74','#91b77a'];
+  } else if(y>.18) {
+    palette=['#78a36d','#82aa73','#779d6b','#82a970'];
+  } else if(y>-.1) {
+    palette=['#668968','#72946c','#6e956e','#75996e'];
+  } else {
+    palette=['#526c64','#57796a','#536c63','#4e6a69','#60796b'];
+  }
+
+  const c=new T.Color(pick(palette)).convertSRGBToLinear();
+
+  for(let j=0;j<3;j++) globeColors.push(c.r,c.g,c.b);
+}
+
+globeGeo.setAttribute('color',new T.Float32BufferAttribute(globeColors,3));
+
+const globe=new T.Mesh(globeGeo,new T.MeshStandardMaterial({
+  vertexColors:true,
+  flatShading:true,
+  roughness:1
+}));
+
+globe.receiveShadow=true;
+globe.castShadow=true;
+planet.add(globe);
+
+// ============================================================
+// КАМУШКИ, ТРАВА И МАЛЕНЬКИЕ ЦВЕТЫ
+// ============================================================
+
+const rockColors=['#b3ada4','#bbb5ab','#9b9f97','#d4c4af'];
+const grassColors=['#789d4e','#86aa5b','#618e55','#83a761'];
+
+for(let i=0;i<85;i++) {
+  const a=rand(0,TAU);
+  const d=rand(4.9,9.5);
+  const g=surface(planet,Math.cos(a)*d,Math.sin(a)*d,-.03);
+  const s=rand(.075,.3);
+  ball(g,0,0,0,s,s*.75,s*.83,pick(rockColors));
+}
+
+for(let i=0;i<(mobile?115:195);i++){
+  const a=rand(0,TAU);
+  const d=rand(1.2,9.4);
+  const x=Math.cos(a)*d;
+  const z=Math.sin(a)*d;
+  if(x<-.55&&x>-3.8&&z>1&&z<4)continue;
+
+  const g=surface(planet,x,z,-.02);
+  g.rotation.y+=rand(0,TAU);
+  const h=rand(.08,.22);
+
+  const blade=cylinder(g,0,h*.48,0,.002,.037,h,pick(grassColors),4);
+  blade.rotation.z=rand(-.35,.35);
+
+  if(random()>.6){
+    const b=cylinder(g,.04,h*.35,0,.002,.03,h*.8,pick(grassColors),4);
+    b.rotation.z=-.45;
+  }
+
+  if(random()>.73){
+    ball(g,0,h,0,.047,.041,.047,
+      pick(['#ffdf96','#ffb8bf','#fff3d9']),0);
+  }
+}
+
+// ============================================================
+// ДЕРЕВЬЯ
+// ============================================================
+
+function tree(x,z,s=1,pink=false) {
+  const g=surface(planet,x,z,-.12);
+  g.scale.setScalar(s);
+
+  cylinder(g,0,.76,0,.12,.21,1.65,'#845946',7);
+
+  const branch=cylinder(g,.23,1.11,.03,.07,.1,.78,'#875a44',6);
+  branch.rotation.z=-.62;
+
+  const colors=pink?
+    ['#e69aaf','#f3b0c3','#cd7796','#f2b9c3']:
+    ['#648d6b','#719e73','#80a576','#66996d','#88ae78'];
+
+  const foliage=[
+    [-.46,1.58,.05,.7],
+    [.48,1.69,.12,.72],
+    [0,1.72,-.45,.74],
+    [.04,2.16,0,.84],
+    [-.22,2.34,.18,.55]
+  ];
+
+  foliage.forEach(([a,b,c,d])=>{
+    const part=ball(g,a,b,c,d,d*.94,d,pick(colors),1);
+    part.rotation.x=rand(0,2);
+  });
+
+  if(pink){
+    for(let i=0;i<11;i++) {
+      const a=rand(0,TAU);
+      const r=rand(.45,.88);
+      ball(g,Math.cos(a)*r,rand(1.5,2.65),Math.sin(a)*r,
+        .12,.1,.12,'#ffd5d5');
+    }
+  }
+
+  interactive(g,()=>{
+    discover(7);
+    message('Дерево желаний',
+      `Я уже загадал одно желание.
+
+Однажды погулять с тобой, купить тебе пионы и увидеть, как ты улыбаешься.
+
+А теперь очередь за тобой. Загадай что-нибудь хорошее.`,
+      '♧','Пусть оно обязательно сбудется.');
+  });
+
+  return g;
+}
+
+function pine(x,z,s) {
+  const g=surface(planet,x,z,-.1);
+  g.scale.setScalar(s);
+
+  cylinder(g,0,.5,0,.12,.16,1,'#755344',7);
+
+  const colors=['#437966','#518969','#699a75'];
+
+  for(let i=0;i<3;i++){
+    cylinder(g,0,.83+i*.47,0,.02,.82-i*.14,1.24,colors[i],7);
+  }
+
+  interactive(g,()=>{
+    discover(7);
+    toast('Тут пахнет хвоей и немного волшебством.');
+  });
+}
+
+tree(-2.65,-.85,.95,true);
+tree(2.48,-1.37,1.03);
+tree(-3.6,1.14,.72);
+tree(3.75,.15,.77,true);
+tree(.85,-3.18,.88);
+tree(-1.3,-3.7,.75,true);
+tree(3.9,3.1,.64);
+tree(-4.47,-2.75,.63);
+
+for(let i=0;i<15;i++){
+  const a=rand(0,TAU);
+  const d=rand(5.2,8.0);
+  pine(Math.cos(a)*d,Math.sin(a)*d,rand(.48,.85));
+}
+
+// ============================================================
+// ДОМИК
+// ============================================================
+
+const house=surface(planet,-.38,.12,-.095);
+house.rotation.y=-.15;
+
+const wall='#f5dfbf';
+const wood='#875547';
+const darkWood='#633e3a';
+const roof='#9f3655';
+const roofLight='#b94763';
+const roofDark='#7e2b47';
+const glow='#ffda91';
+
+box(house,0,.13,0,2.7,.27,2.14,'#afa393');
+box(house,0,.93,0,2.48,1.62,1.96,wall);
+
+for(const x of [-1.21,1.21]){
+  for(const z of [-.96,.96]){
+    box(house,x,.91,z,.125,1.66,.125,wood);
+  }
+}
+
+box(house,0,.38,.99,2.5,.115,.1,wood);
+box(house,0,1.67,0,2.58,.17,2.1,wood);
+
+const gableShape = new T.Shape();
+gableShape.moveTo(-1.24,0);
+gableShape.lineTo(1.24,0);
+gableShape.lineTo(0,1.02);
+gableShape.closePath();
+
+const gable=new T.Mesh(
+  new T.ExtrudeGeometry(gableShape,{
+    depth:1.98,
+    bevelEnabled:false
+  }),
+  material('#efcfaa')
+);
+
+gable.position.set(0,1.68,-.99);
+gable.castShadow=true;
+gable.receiveShadow=true;
+house.add(gable);
+
+for(const side of [-1,1]){
+  const panel=box(house,.73*side,2.24,0,1.92,.16,2.53,roof);
+  panel.rotation.z=-side*.65;
+
+  for(let i=0;i<5;i++){
+    const stripe=box(house,
+      side*(.15+i*.315),
+      2.75-i*.237,
+      0,
+      .09,.085,2.56,
+      i%2?roofDark:roofLight
+    );
+
+    stripe.rotation.z=-side*.65;
+  }
+
+  const trim=box(house,side*.74,2.25,1.27,
+    1.94,.13,.12,roofDark);
+  trim.rotation.z=-side*.65;
+}
+
+box(house,0,2.84,0,.18,.18,2.64,roofDark);
+
+box(house,.76,2.58,-.39,.39,1.06,.4,'#aa7568');
+box(house,.76,3.12,-.39,.49,.14,.5,'#f4d7bd');
+box(house,.76,3.2,-.39,.38,.08,.38,'#72504d');
+
+for(let i=0;i<4;i++){
+  box(house,.76,2.35+i*.2,-.177,.4,.033,.02,'#875952');
+}
+
+const windows=[];
+
+function windowFront(x,y,z,w,h){
+  box(house,x,y,z,w+.12,h+.12,.105,wood);
+  const glass=box(house,x,y,z+.065,w,h,.04,glow,true);
+  windows.push(glass);
+
+  box(house,x,y,z+.1,.045,h+.04,.045,wood);
+  box(house,x,y,z+.1,w+.04,.045,.045,wood);
+  box(house,x,y-h*.5-.085,z+.06,w+.22,.075,.23,wall);
+}
+
+windowFront(-.78,1.06,1.01,.52,.57);
+windowFront(.78,1.06,1.01,.52,.57);
+
+box(house,0,.79,1.03,.69,1.24,.15,darkWood);
+box(house,0,.78,1.125,.53,1.10,.075,'#507185');
+box(house,0,.99,1.18,.32,.26,.032,glow,true);
+box(house,0,.99,1.2,.034,.26,.04,wood);
+ball(house,.18,.67,1.19,.05,.05,.05,'#efb95f',1);
+
+box(house,0,.15,1.34,.89,.16,.43,'#b9a99a');
+box(house,0,.08,1.56,1.04,.14,.35,'#c7b5a1');
+
+const attic= cylinder(house,0,2.13,1.006,.26,.26,.1,wood,16);
+attic.rotation.x=PI/2;
+
+const atticGlass=ball(house,0,2.13,1.075,
+  .205,.205,.034,glow,1,true);
+windows.push(atticGlass);
+
+box(house,0,2.13,1.11,.035,.42,.03,wood);
+box(house,0,2.13,1.11,.42,.035,.03,wood);
+
+for(let i=0;i<9;i++){
+  const x=-1.15+i*.29;
+  const y=1.57-.07*Math.cos(x*2);
+
+  ball(house,x,y,1.13,.035,.049,.035,
+    i%2?'#ffca79':'#ffe5aa',0,true);
+}
+
+const houseLight=new T.PointLight(0xffba71,.65,4.5,2);
+houseLight.position.set(0,1.4,1.8);
+house.add(houseLight);
+
+const smoke=[];
+
+for(let i=0;i<5;i++){
+  const m=ball(house,.76,3.3,-.39,.125,.125,.125,'#e5dce0',1);
+  m.material=new T.MeshBasicMaterial({
+    color:0xf2e1ed,
+    transparent:true,
+    opacity:.25,
+    depthWrite:false
+  });
+  m.castShadow=false;
+  smoke.push(m);
+}
+
+interactive(house,()=>{
+  discover(0);
+  message('Домик Евочки',
+    `Здесь всегда горит свет, на столе стоит тёплый чай, а на диване тебя ждут два маленьких хвостатых бездельника.
+
+На стене висит пустая рамочка.
+
+Однажды мы сделаем нашу первую совместную фотографию. И я уже знаю, куда её поставить.`,
+    '⌂','Тебе здесь всегда рады.');
+});
+
+// ============================================================
+// ДОРОЖКА И ЗАБОР
+// ============================================================
+
+for(let i=0;i<10;i++){
+  const g=surface(planet,-.35+Math.sin(i*.66)*.17,1.65+i*.38,.014);
+
+  const stone=ball(g,0,0,0,
+    rand(.23,.34),.055,rand(.15,.23),
+    pick(['#d9c8ad','#c9bca7','#e3d0b4']),1);
+
+  stone.rotation.y=rand(-.6,.6);
+}
+
+function fence(x,z,count,angle=0) {
+  const f=surface(planet,x,z,-.05);
+  f.rotation.y=angle;
+
+  for(let i=0;i<count;i++){
+    const px=(i-(count-1)/2)*.32;
+    box(f,px,.24,0,.13,.55,.105,'#f1d7b7');
+    cylinder(f,px,.55,0,.005,.095,.13,'#f6dfc4',4);
+  }
+
+  for(const h of [.17,.38]){
+    box(f,0,h,-.04,(count-1)*.32+.14,.09,.11,'#c9a38b');
+  }
+}
+
+fence(-2.35,.65,6,-.31);
+fence(1.78,.17,5,.35);
+fence(3.15,3.7,5,.65);
+
+// ============================================================
+// ОБЪЁМНЫЕ ПИОНЫ
+// ============================================================
+
+const flowers=[];
+
+function peony(x,z,s,color){
+  const g=surface(planet,x,z,-.01);
+  g.scale.setScalar(s);
+
+  cylinder(g,0,.21,0,.014,.024,.44,'#548255',5);
+
+  for(const side of [-1,1]){
+    const leaf=ball(g,side*.085,.18,0,.135,.044,.065,'#679557',0);
+    leaf.rotation.z=side*.53;
+  }
+
+  const flower=group(g,0,.44,0);
+  flower.rotation.x=rand(-.25,.25);
+  const base=random()*.9;
+
+  for(let i=0;i<6;i++){
+    const a=i*TAU/6+base;
+    const petal=ball(flower,
+      Math.cos(a)*.117,.005,Math.sin(a)*.117,
+      .105,.11,.085,color,0);
+
+    petal.rotation.y=-a;
+    petal.rotation.z=.38;
+    petal.castShadow=false;
+  }
+
+  const topColor=
+    color==='#a82e54'?'#d95678':
+    color==='#e889a6'?'#f8b3c4':'#ffe9dc';
+
+  for(let i=0;i<4;i++){
+    const a=i*TAU/4+base;
+    const p=ball(flower,
+      Math.cos(a)*.063,.08,Math.sin(a)*.063,
+      .091,.105,.08,topColor,0);
+    p.castShadow=false;
+  }
+
+  ball(flower,0,.122,0,.078,.08,.078,topColor,1);
+
+  flowers.push({g:flower,phase:rand(0,TAU)});
+
+  interactive(g,(x,y)=>{
+    discover(3);
+    hearts(x,y,5);
+    const text=compliments[selectedFlower%compliments.length];
+    selectedFlower++;
+    save('flowers',selectedFlower);
+    toast(text,3900);
+  });
+}
+
+const flowerColors=['#a82e54','#e889a6','#bf4167','#f5b7b0'];
+
+for(let i=0;i<25;i++){
+  const x=rand(1.05,3.1);
+  const z=rand(.67,3.12);
+  peony(x,z,rand(.65,1.15),pick(flowerColors));
+}
+
+for(let i=0;i<9;i++){
+  peony(rand(-2.2,-1.38),rand(.35,1.25),
+    rand(.65,.96),pick(flowerColors));
+}
+
+// ============================================================
+// ОЗЕРО НА ПОВЕРХНОСТИ ПЛАНЕТЫ
+// ============================================================
+
+const lake=surface(planet,-2.23,2.84,.027);
+
+function curvedEllipse(parent,rx,rz,height,color) {
+  const positions=[];
+  const indices=[];
+  const segments=42;
+  const rings=6;
+
+  for(let j=0;j<=rings;j++){
+    const ratio=j/rings;
+
+    for(let i=0;i<segments;i++){
+      const a=i*TAU/segments;
+      const wobble=1+.062*Math.sin(3*a)+.042*Math.sin(5*a);
+      const x=Math.cos(a)*rx*ratio*wobble;
+      const z=Math.sin(a)*rz*ratio*wobble;
+      const y=Math.sqrt(R*R-x*x-z*z)-R+height;
+
+      positions.push(x,y,z);
+
+      if(j>0){
+        const a0=(j-1)*segments+i;
+        const b0=(j-1)*segments+(i+1)%segments;
+        const c0=j*segments+i;
+        const d0=j*segments+(i+1)%segments;
+        indices.push(a0,c0,b0,b0,c0,d0);
+      }
+    }
+  }
+
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+
+  const m=new T.Mesh(geo,new T.MeshStandardMaterial({
+    color,
+    roughness:.45,
+    metalness:.06,
+    flatShading:true,
+    side:T.DoubleSide
+  }));
+
+  parent.add(m);
+  m.receiveShadow=true;
+  return m;
+}
+
+curvedEllipse(lake,1.35,1.05,.01,'#b2c9ac');
+curvedEllipse(lake,1.27,.97,.03,'#70acbc');
+curvedEllipse(lake,.98,.72,.045,'#5997b3');
+
+for(let i=0;i<16;i++){
+  const a=i*TAU/16;
+  const x=Math.cos(a)*1.28;
+  const z=Math.sin(a)*.98;
+  const y=Math.sqrt(R*R-x*x-z*z)-R+.06;
+  const s=rand(.07,.16);
+  ball(lake,x,y,z,s,s*.55,s*.85,pick(rockColors));
+}
+
+for(let i=0;i<6;i++){
+  const x=rand(-.88,.88);
+  const z=rand(-.5,.5);
+  const y=Math.sqrt(R*R-x*x-z*z)-R+.074;
+
+  cylinder(lake,x,y,z,.11,.11,.026,'#729b72',9);
+
+  if(i%2===0) {
+    ball(lake,x,y+.038,z,.055,.045,.055,'#f8bec8',1);
+  }
+}
+
+const duck=group(lake,.16,.12,.05);
+ball(duck,0,0,0,.16,.12,.225,'#faf0d5',1);
+ball(duck,0,.16,.14,.11,.12,.11,'#fff2d9',1);
+box(duck,0,.13,.26,.11,.04,.12,'#e6a652');
+
+for(const side of [-1,1]){
+  ball(duck,side*.078,.19,.21,.016,.016,.016,'#44333a');
+}
+
+interactive(lake,(x,y)=>{
+  discover(4);
+  hearts(x,y,3);
+  toast('Уточка передаёт тебе очень важное «кря» ♡');
+});
+
+// ============================================================
+// ПОЧТОВЫЙ ЯЩИК
+// ============================================================
+
+const mailbox=surface(planet,.58,1.76,-.02);
+mailbox.rotation.y=-.22;
+
+cylinder(mailbox,0,.39,0,.064,.08,.82,'#90654e',6);
+box(mailbox,0,.82,0,.43,.35,.49,'#a83154');
+ball(mailbox,0,1,0,.22,.18,.25,'#bd4468',1);
+box(mailbox,0,.85,.257,.32,.21,.025,'#d85a79');
+box(mailbox,0,.91,.275,.22,.035,.02,'#612e43');
+box(mailbox,.254,1.08,0,.035,.4,.035,'#f1d3b1');
+box(mailbox,.32,1.25,0,.18,.115,.045,'#fbbdcb');
+
+interactive(mailbox,showLetters);
+
+// ============================================================
+// БУБЛИК
+// ============================================================
+
+const dogAnchor=surface(planet,.53,3.01,.04);
+const dog=group(dogAnchor);
+dog.scale.setScalar(.94);
+dog.rotation.y=-.18;
+
+const fur='#dc9e59';
+const furLight='#f5c988';
+const earColor='#b97843';
+const eye='#352b36';
+
+ball(dog,0,.34,-.03,.33,.3,.46,fur,1);
+ball(dog,0,.34,.15,.29,.28,.29,furLight,1);
+
+const dogLegs=[];
+
+for(const x of [-.185,.185]){
+  for(const z of [-.22,.205]){
+    const leg=group(dog,x,.19,z);
+    cylinder(leg,0,0,0,.1,.115,.23,fur,7);
+    ball(leg,0,-.105,.035,.12,.08,.14,furLight,1);
+    dogLegs.push(leg);
+  }
+}
+
+const dogHead=group(dog,0,.67,.29);
+
+ball(dogHead,0,.035,0,.405,.365,.35,furLight,1);
+
+for(const side of [-1,1]){
+  const ear=ball(dogHead,
+    side*.327,.016,-.012,.17,.29,.18,earColor,1);
+  ear.rotation.z=side*.21;
+
+  ball(dogHead,side*.147,.07,.296,.046,.059,.037,eye,1);
+  ball(dogHead,side*.157,.088,.329,.014,.014,.014,'#fff9ef',1,true);
+
+  ball(dogHead,side*.225,-.05,.248,.063,.033,.034,'#dc9678',1);
+}
+
+ball(dogHead,0,-.086,.303,.2,.145,.14,'#fbe0b5',1);
+ball(dogHead,0,-.043,.432,.076,.055,.047,eye,1);
+ball(dogHead,0,-.205,.385,.069,.085,.034,'#e88490',1);
+
+cylinder(dog,0,.49,.19,.273,.278,.1,'#9c3254',10);
+ball(dog,0,.44,.474,.065,.065,.025,'#f3c66d',1);
+
+const dogTail=group(dog,0,.4,-.37);
+const tail=cylinder(dogTail,0,.13,-.13,.067,.092,.39,fur,7);
+tail.rotation.x=-.8;
+ball(dogTail,0,.267,-.265,.083,.1,.1,furLight,1);
+
+interactive(dogAnchor,(x,y)=>{
+  discover(1);
+  petTime=clock.getElapsedTime();
+  hearts(x,y,8);
+  toast(pick([
+    'Ты пришла!!! Ты пришла!!! Ты пришла!!!',
+    'Бублик официально считает тебя лучшей девочкой.',
+    'Мне поручили охранять твоё хорошее настроение!',
+    'Можно я ещё немного посижу рядом с тобой?',
+    'Гав! Это значит «Ты чудесная»!'
+  ]));
+});
+
+// ============================================================
+// ПЛЮША
+// ============================================================
+
+const catAnchor=surface(planet,-1.34,1.49,.07);
+const cat=group(catAnchor);
+cat.rotation.y=.2;
+cat.scale.setScalar(.88);
+
+const cream='#f5dfbf';
+const orange='#d99768';
+
+ball(cat,0,.31,-.05,.31,.36,.32,cream,1);
+ball(cat,-.17,.34,-.09,.18,.23,.25,orange,1);
+
+for(const side of [-1,1]){
+  ball(cat,side*.15,.095,.15,.127,.09,.17,cream,1);
+}
+
+const catHead=group(cat,0,.69,.1);
+
+ball(catHead,0,0,0,.37,.318,.32,cream,1);
+ball(catHead,-.145,.152,-.015,.2,.16,.23,orange,1);
+
+for(const side of [-1,1]){
+  const e=cylinder(catHead,side*.225,.28,-.02,.005,.16,.36,
+    side===-1?orange:cream,4);
+  e.rotation.z=-side*.15;
+
+  const inner=cylinder(catHead,side*.225,.28,.05,.004,.084,.22,
+    '#eaa4aa',4);
+
+  inner.rotation.z=-side*.15;
+
+  const catEye=ball(catHead,side*.135,.028,.295,
+    .043,.054,.023,eye,1);
+
+  ball(catHead,side*.141,.046,.319,.012,.012,.012,'#ffffff',1,true);
+  ball(catHead,side*.185,-.083,.258,.061,.027,.022,'#f0b4ab');
+
+  for(let i=0;i<2;i++){
+    const whisker=box(catHead,
+      side*.25,-.086-i*.046,.29,.24,.009,.009,'#9a796e');
+    whisker.rotation.z=side*(i?-.12:.13);
+  }
+}
+
+ball(catHead,0,-.067,.328,.042,.029,.02,'#d47f87');
+ball(cat,0,.45,.25,.094,.07,.055,'#6984ab',1);
+ball(cat,-.072,.45,.245,.088,.069,.046,'#7f9dc3');
+ball(cat,.072,.45,.245,.088,.069,.046,'#7f9dc3');
+
+const catTail=group(cat,.246,.22,-.16);
+
+for(let i=0;i<6;i++){
+  const t=i/5;
+  ball(catTail,
+    Math.sin(t*2.45)*.24,
+    t*.39,
+    -t*.19,
+    .092,.094,.092,
+    i>3?orange:cream,1);
+}
+
+interactive(catAnchor,(x,y)=>{
+  discover(2);
+  catTime=clock.getElapsedTime();
+  hearts(x,y,6);
+  toast(pick([
+    'Мур-р-р. Плюша тебя одобрила.',
+    'Я разрешаю тебе меня погладить. Это большая честь.',
+    'Вообще-то я тут самая красивая. Пока ты не заходишь.',
+    'Плюша решила, что вы теперь лучшие подружки.',
+    'Ещё пять минуточек… Я почти проснулась.'
+  ]));
+});
+
+// ============================================================
+// КОСТЁР И ДВА КРЕСЛА
+// ============================================================
+
+const camp=surface(planet,2.3,-3.0,.055);
+
+for(let i=0;i<10;i++){
+  const a=i*TAU/10;
+  ball(camp,Math.cos(a)*.41,.08,Math.sin(a)*.41,
+    .13,.1,.13,pick(rockColors));
+}
+
+for(let i=0;i<3;i++){
+  const log=cylinder(camp,0,.13,0,.07,.076,.65,'#805443',7);
+  log.rotation.z=PI/2;
+  log.rotation.y=i*PI/3;
+}
+
+const flames=[];
+
+for(let i=0;i<5;i++){
+  const a=i*TAU/5;
+  const flame=cylinder(camp,
+    Math.cos(a)*.115,.33,Math.sin(a)*.115,
+    .002,.124,rand(.35,.6),'#ff9653',6);
+
+  flame.material=material(i%2?'#ffbd56':'#ff8750',true);
+  flames.push(flame);
+}
+
+const fireLight=new T.PointLight(0xff9a57,1.2,3.3,2);
+fireLight.position.set(0,.6,0);
+camp.add(fireLight);
+
+function chair(x,z,c,rot) {
+  const g=group(camp,x,.03,z);
+  g.rotation.y=rot;
+
+  box(g,0,.23,0,.62,.1,.55,wood);
+  box(g,0,.32,0,.55,.1,.49,c);
+
+  const back=box(g,0,.55,-.24,.6,.63,.105,c);
+  back.rotation.x=-.13;
+
+  for(const a of [-.23,.23]){
+    for(const b of [-.18,.18]){
+      box(g,a,.13,b,.065,.26,.065,wood);
+    }
+  }
+}
+
+chair(-.79,-.68,'#9e4260',.45);
+chair(.79,-.68,'#5d739b',-.45);
+
+interactive(camp,()=>{
+  discover(5);
+  message('Два места у костра',
+    `Одно кресло — твоё.
+
+Второе я оставил для себя.
+
+Когда-нибудь мне очень хочется провести с тобой такой вечер. Без спешки, без лишних слов и без тысячи километров между нами.`,
+    '♨','Просто посидеть рядом.');
+});
+
+// ============================================================
+// ОБЛАКА
+// ============================================================
+
+const clouds=[];
+
+function createCloud(x,y,z,s) {
+  const g=group(world,x,y,z);
+  g.scale.setScalar(s);
+
+  const parts=[
+    [-.65,0,0,.45,.31,.38],
+    [-.18,.18,0,.61,.48,.49],
+    [.34,.12,0,.55,.39,.43],
+    [.76,0,0,.35,.26,.33],
+    [0,-.08,0,.78,.25,.45]
+  ];
+
+  for(const [a,b,c,d,e,f] of parts){
+    const m=ball(g,a,b,c,d,e,f,'#dad9ed',1);
+    m.castShadow=false;
+  }
+
+  interactive(g,(x,y)=>{
+    discover(8);
+    hearts(x,y,4);
+    toast('Это облачко теперь лично твоё. Можешь дать ему имя.');
+  });
+
+  clouds.push({g,x,y,z,phase:rand(0,TAU)});
+}
+
+createCloud(-4.45,4.4,-1.8,.91);
+createCloud(4.25,4.16,-1.05,.84);
+createCloud(3.75,-1.75,3.5,.63);
+createCloud(-4.2,-1.4,2.01,.58);
+createCloud(-1.5,5.7,-3.5,.52);
+
+// ============================================================
+// ЗВЁЗДЫ И СВЕТЛЯЧКИ
+// ============================================================
+
+const starGeo=new T.BufferGeometry();
+const starPos=[];
+
+for(let i=0;i<1850;i++){
+  const r=rand(34,68);
+  const a=rand(0,TAU);
+  const v=rand(-1,1);
+  const h=Math.sqrt(1-v*v);
+
+  starPos.push(
+    Math.cos(a)*h*r,
+    v*r,
+    Math.sin(a)*h*r
+  );
+}
+
+starGeo.setAttribute('position',new T.Float32BufferAttribute(starPos,3));
+
+const starMaterial=new T.PointsMaterial({
+  color:0xfff4e4,
+  size:.115,
+  sizeAttenuation:true,
+  transparent:true,
+  opacity:.9,
+  depthWrite:false
+});
+
+const stars=new T.Points(starGeo,starMaterial);
+scene.add(stars);
+
+const flies=[];
+
+for(let i=0;i<43;i++){
+  const a=rand(0,TAU);
+  const r=rand(.9,5.4);
+
+  const g=surface(planet,
+    Math.cos(a)*r,Math.sin(a)*r,rand(.35,1.03));
+
+  const orb=ball(g,0,0,0,.029,.029,.029,
+    pick(['#ffdc89','#ffefb8','#ffe49f']),0,true);
+
+  flies.push({orb,phase:rand(0,TAU)});
+}
+
+// ============================================================
+// БАТТЕРФЛЯИ
+// ============================================================
+
+const butterflies=[];
+
+for(let i=0;i<6;i++){
+  const g=surface(planet,rand(1.1,3.3),rand(.5,3.5),rand(.66,1.1));
+  const body=group(g);
+
+  const color=pick(['#fbacc3','#ffddb1','#c5b0f9','#f7b3a8']);
+
+  const left=ball(body,-.06,0,0,.078,.022,.095,color);
+  const right=ball(body,.06,0,0,.078,.022,.095,color);
+
+  ball(body,0,0,0,.014,.016,.08,'#66465d');
+
+  butterflies.push({
+    body,left,right,phase:rand(0,TAU)
+  });
+}
+
+// ============================================================
+// ИНТЕРАКТИВНОСТЬ И КАМЕРА
+// ============================================================
+
+const raycaster=new T.Raycaster();
+const mouse=new T.Vector2();
+const canvas=renderer.domElement;
+const points=new Map();
+
+let targetYaw=-.11;
+let yaw=-.11;
+let targetElevation=.52;
+let elevation=.52;
+let targetZoom=1;
+let zoom=1;
+let lastX=0;
+let lastY=0;
+let downX=0;
+let downY=0;
+let lastDistance=0;
+let moved=false;
+let lastInteraction=performance.now();
+
+function clamp(x,a,b) {
+  return Math.max(a,Math.min(b,x));
+}
+
+function distancePointers() {
+  const a=[...points.values()];
+  return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+}
+
+function tap(x,y) {
+  mouse.x=x/innerWidth*2-1;
+  mouse.y=1-y/innerHeight*2;
+
+  raycaster.setFromCamera(mouse,camera);
+  const hits=raycaster.intersectObjects(world.children,true);
+
+  for(const hit of hits){
+    if(hit.object===globe)break;
+
+    let o=hit.object;
+    while(o && o!==world){
+      if(o.userData.action){
+        o.userData.action(x,y);
+        return;
+      }
+      o=o.parent;
+    }
+  }
+}
+
+canvas.addEventListener('pointerdown',e=>{
+  if(!started)return;
+
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  canvas.setPointerCapture(e.pointerId);
+
+  downX=lastX=e.clientX;
+  downY=lastY=e.clientY;
+
+  if(points.size===1)moved=false;
+  if(points.size===2){
+    moved=true;
+    lastDistance=distancePointers();
+  }
+
+  lastInteraction=performance.now();
+});
+
+canvas.addEventListener('pointermove',e=>{
+  if(!points.has(e.pointerId))return;
+
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+
+  if(points.size===2){
+    const d=distancePointers();
+
+    if(lastDistance>0){
+      targetZoom=clamp(targetZoom*d/lastDistance,.72,2.15);
+    }
+
+    lastDistance=d;
+    moved=true;
+  } else if(points.size===1){
+    const dx=e.clientX-lastX;
+    const dy=e.clientY-lastY;
+
+    if(Math.hypot(e.clientX-downX,e.clientY-downY)>6){
+      moved=true;
+      dragOccurred=true;
+      $('hint').style.opacity=0;
+    }
+
+    if(moved){
+      targetYaw+=dx*.008;
+      targetElevation=clamp(targetElevation+dy*.005,.07,1.44);
+    }
+  }
+
+  lastX=e.clientX;
+  lastY=e.clientY;
+  lastInteraction=performance.now();
+});
+
+canvas.addEventListener('pointerup',e=>{
+  if(!points.has(e.pointerId))return;
+
+  if(!moved&&points.size===1)tap(e.clientX,e.clientY);
+
+  points.delete(e.pointerId);
+
+  if(points.size===1){
+    const p=[...points.values()][0];
+    lastX=p.x;
+    lastY=p.y;
+  }
+});
+
+canvas.addEventListener('pointercancel',e=>{
+  points.delete(e.pointerId);
+});
+
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  targetZoom=clamp(targetZoom*Math.exp(-e.deltaY*.001),.72,2.15);
+  lastInteraction=performance.now();
+},{passive:false});
+
+$('homeBtn').onclick=()=>{
+  targetYaw=-.11+Math.round((yaw+.11)/TAU)*TAU;
+  targetElevation=.52;
+  targetZoom=1;
+  lastInteraction=performance.now();
+  toast('С возвращением домой, Евочка ♡',2300);
+};
+
+$('day').onclick=()=>{
+  isDay=!isDay;
+  $('sky').classList.toggle('day',isDay);
+  $('day').textContent=isDay?'☾':'☀';
+
+  $('subtitle').textContent=isDay?
+    'Сегодня все цветочки для тебя.':
+    'Звёзды уже зажглись.';
+
+  toast(isDay?'Доброе солнечное утро!':'Время зажигать фонарики ✧',2200);
+};
+
+const hour=new Date().getHours();
+
+$('greeting').textContent=
+  hour<5?'Доброй ночи, Евочка':
+  hour<12?'Доброе утро, Евочка':
+  hour<18?'Привет, Евочка':
+  'Добрый вечер, Евочка';
+
+// ============================================================
+// СОБСТВЕННАЯ МУЗЫКАЛЬНАЯ ШКАТУЛКА
+// ============================================================
+
+let audio=null;
+let master=null;
+let playing=false;
+let musicTimer=null;
+let musicIndex=0;
+
+const melody=[
+  659.25,783.99,880,783.99,
+  587.33,659.25,523.25,0,
+  587.33,659.25,783.99,987.77,
+  880,783.99,659.25,0,
+  523.25,659.25,783.99,880,
+  1046.5,987.77,880,783.99,
+  659.25,587.33,523.25,587.33,
+  659.25,0,523.25,0
+];
+
+function note(freq,duration,volume) {
+  if(!audio||!freq)return;
+
+  const now=audio.currentTime;
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+
+  osc.type='sine';
+  osc.frequency.value=freq;
+
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.exponentialRampToValueAtTime(volume,now+.05);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+
+  osc.connect(gain);
+  gain.connect(master);
+  osc.start(now);
+  osc.stop(now+duration+.02);
+}
+
+async function toggleMusic(){
+  try{
+    if(!audio){
+      const AudioContext=window.AudioContext||window.webkitAudioContext;
+      audio=new AudioContext();
+      master=audio.createGain();
+      master.gain.value=.25;
+      master.connect(audio.destination);
+    }
+
+    await audio.resume();
+    playing=!playing;
+
+    $('music').classList.toggle('active',playing);
+    $('music').textContent=playing?'♬':'♫';
+
+    clearInterval(musicTimer);
+
+    if(playing){
+      master.gain.setTargetAtTime(.25,audio.currentTime,.15);
+
+      const tick=()=>{
+        if(document.hidden)return;
+
+        note(melody[musicIndex%melody.length],1.9,.14);
+
+        if(musicIndex%8===0){
+          const bass=[130.81,146.83,110,130.81];
+          note(bass[Math.floor(musicIndex/8)%4],4.2,.072);
+        }
+
+        musicIndex++;
+      };
+
+      tick();
+      musicTimer=setInterval(tick,565);
+      toast('Музыкальная шкатулка включена ♫',2000);
+    }else{
+      master.gain.setTargetAtTime(.0001,audio.currentTime,.08);
+    }
+  }catch{
+    toast('Не получилось включить музыку в этом браузере.');
+  }
+}
+
+$('music').onclick=toggleMusic;
+
+// ============================================================
+// ЗАПУСК И АНИМАЦИЯ
+// ============================================================
+
+const clock=new T.Clock();
+
+$('start').onclick=()=>{
+  if(started)return;
+
+  started=true;
+  startTime=clock.getElapsedTime();
+
+  $('intro').classList.add('gone');
+  $('interface').classList.add('visible');
+
+  setTimeout(()=>{
+    if(!dragOccurred){
+      $('hint').innerHTML=
+        '<span>♡</span> Попробуй погладить Бублика и Плюшу';
+    }
+  },8000);
+
+  setTimeout(()=>{
+    $('hint').style.opacity=0;
+  },17000);
+};
+
+function resize(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+
+  renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.65:2));
+  renderer.setSize(innerWidth,innerHeight);
+}
+
+addEventListener('resize',resize);
+
+const nightKey=new T.Color('#ffebd9');
+const dayKey=new T.Color('#fff1ce');
+const nightHemi=new T.Color('#cdd4ff');
+const dayHemi=new T.Color('#fff0db');
+
+let prev=0;
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  if(document.hidden)return;
+
+  const t=clock.getElapsedTime();
+  const dt=Math.min(.05,t-prev);
+  prev=t;
+
+  const motionTime=reduced?0:t;
+
+  dayMix+=(Number(isDay)-dayMix)*(1-Math.exp(-dt*2.8));
+
+  key.intensity=1.45+dayMix*.95;
+  key.color.copy(nightKey).lerp(dayKey,dayMix);
+
+  hemi.intensity=1.02+dayMix*.38;
+  hemi.color.copy(nightHemi).lerp(dayHemi,dayMix);
+
+  rim.intensity=1.15-dayMix*.48;
+  houseLight.intensity=.68*(1-dayMix);
+  starMaterial.opacity=(.8+.12*Math.sin(t*.8))*(1-dayMix);
+
+  stars.rotation.y=motionTime*.002;
+  stars.rotation.z=Math.sin(motionTime*.045)*.035;
+
+  if(started&&!reduced&&performance.now()-lastInteraction>11000&&
+    !points.size&&!$('modal').classList.contains('open')){
+    targetYaw+=dt*.038;
+  }
+
+  const smooth=1-Math.exp(-dt*6.2);
+
+  yaw+=(targetYaw-yaw)*smooth;
+  elevation+=(targetElevation-elevation)*smooth;
+  zoom+=(targetZoom-zoom)*smooth;
+
+  let entrance=started?clamp((t-startTime)/2.35,0,1):0;
+
+  if(reduced&&started)entrance=1;
+
+  const ease=1-Math.pow(1-entrance,4);
+
+  const aspect=innerWidth/innerHeight;
+  const dist=Math.max(15.2,13.6/aspect);
+  const cameraDistance=dist/zoom+(1-ease)*14;
+
+  camera.position.set(
+    0,
+    Math.sin(elevation)*cameraDistance+1,
+    Math.cos(elevation)*cameraDistance
+  );
+
+  camera.lookAt(0,1.05,0);
+
+  world.rotation.y=yaw+(1-ease)*1.2;
+  world.position.y=Math.sin(motionTime*.55)*.055;
+
+  dog.position.y=.025*Math.sin(motionTime*2.3);
+  dogHead.rotation.z=Math.sin(motionTime*1.2)*.075;
+  dogHead.rotation.y=Math.sin(motionTime*.85)*.16;
+  dogTail.rotation.y=Math.sin(motionTime*7)*.65;
+
+  if(petTime>0&&t-petTime<2.4){
+    dog.position.y+=Math.abs(Math.sin((t-petTime)*7))*.18;
+    dogHead.rotation.z=.22*Math.sin((t-petTime)*5);
+    dogTail.rotation.y=Math.sin(t*17)*.95;
+  }
+
+  catHead.rotation.z=Math.sin(motionTime*.74)*.064;
+  catHead.position.y=.69+Math.sin(motionTime*2.1)*.012;
+  catTail.rotation.y=Math.sin(motionTime*1.55)*.33;
+
+  if(catTime>0&&t-catTime<2.4){
+    catHead.rotation.z=.2*Math.sin((t-catTime)*3);
+    catHead.position.y+=.035;
+    catTail.rotation.y=Math.sin(t*4)*.4;
+  }
+
+  flowers.forEach(({g,phase})=>{
+    g.rotation.z=Math.sin(motionTime*1.5+phase)*.084;
+    g.rotation.y=Math.cos(motionTime*.86+phase)*.08;
+  });
+
+  duck.position.x=.16+Math.sin(motionTime*.47)*.29;
+  duck.position.z=.05+Math.cos(motionTime*.37)*.17;
+  duck.position.y=.12+Math.sin(motionTime*2.25)*.017;
+  duck.rotation.y=Math.sin(motionTime*.47)*1.6;
+
+  clouds.forEach(({g,x,y,z,phase})=>{
+    g.position.y=y+Math.sin(motionTime*.4+phase)*.18;
+    g.position.x=x+Math.sin(motionTime*.18+phase)*.28;
+  });
+
+  smoke.forEach((m,i)=>{
+    const a=(motionTime*.28+i/5)%1;
+    m.position.y=3.28+a*1.65;
+    m.position.x=.76+a*.52+Math.sin(a*5+t*.5)*.075;
+    m.position.z=-.39+a*.18;
+
+    m.scale.setScalar(.095+a*.25);
+    m.material.opacity=.27*Math.sin(a*PI);
+  });
+
+  flies.forEach(({orb,phase})=>{
+    orb.position.y=Math.sin(motionTime*1.4+phase)*.16;
+    orb.position.x=Math.cos(motionTime*.7+phase)*.14;
+    orb.scale.setScalar((.019+.012*Math.sin(motionTime*2.5+phase))*
+      (1-dayMix*.88));
+  });
+
+  butterflies.forEach(({body,left,right,phase})=>{
+    body.position.x=Math.sin(motionTime*.85+phase)*.37;
+    body.position.y=Math.sin(motionTime*1.7+phase)*.16;
+    body.position.z=Math.cos(motionTime*.77+phase)*.27;
+    body.rotation.y=motionTime*.65+phase;
+
+    left.rotation.z=Math.sin(motionTime*10+phase)*.85;
+    right.rotation.z=-left.rotation.z;
+  });
+
+  flames.forEach((m,i)=>{
+    m.scale.y=.43+Math.sin(motionTime*7+i)*.085;
+    m.rotation.z=Math.sin(motionTime*5+i)*.11;
+  });
+
+  fireLight.intensity=(.98+Math.sin(motionTime*7)*.12)*(1-dayMix*.62);
+
+  renderer.render(scene,camera);
+}
+
+resize();
+animate();
+
+</script>
+
+<link rel="stylesheet" href="upgrade.css">
+<link rel="stylesheet" href="definitive.css">
+
+<script src="room.js"></script>
+<script src="upgrade.js"></script>
+<script src="bouquet.js"></script>
+<script src="definitive.js"></script>
+<script src="soundtrack.js"></script>
+
+</body>
+</html>

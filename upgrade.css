@@ -1,0 +1,832 @@
+/* ============================================================
+   EVOLA 2.0
+   INTERFACE & ATMOSPHERE
+   ============================================================ */
+
+:root {
+  --cream: #fff5e8;
+  --wine: #9e234d;
+  --rose: #ff9dbb;
+  --glass: rgba(15, 20, 48, .64);
+  --border: rgba(255, 255, 255, .14);
+  --safe-top: 175px;
+  --safe-bottom: 128px;
+}
+
+body {
+  background: #090e25;
+}
+
+#sky {
+  background:
+    radial-gradient(
+      ellipse at 22% 30%,
+      rgba(72, 62, 153, .37),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 76% 65%,
+      rgba(99, 39, 104, .28),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 50% 49%,
+      #303d76 0%,
+      #18264f 43%,
+      #0c1636 74%,
+      #080e25 100%
+    );
+}
+
+#sky.day {
+  background:
+    radial-gradient(
+      ellipse at 50% 72%,
+      #fff0c6 0%,
+      #ffd9c5 27%,
+      #a1d6ee 63%,
+      #6396ce 100%
+    );
+}
+
+#sky.sunset {
+  background:
+    radial-gradient(
+      ellipse at 50% 68%,
+      #ffd6a0 0%,
+      #df8992 33%,
+      #795d9f 61%,
+      #273874 100%
+    );
+}
+
+/* Космическое свечение */
+
+#nebula {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  background:
+    radial-gradient(
+      ellipse at 28% 28%,
+      #7043aa29,
+      transparent 30%
+    ),
+    radial-gradient(
+      ellipse at 72% 55%,
+      #d7689712,
+      transparent 32%
+    );
+
+  transition: opacity 1.5s;
+}
+
+#ambientStars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 1.5s;
+}
+
+.ambient-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff5df;
+  box-shadow: 0 0 7px #ffdfad88;
+  animation: twinkle 4s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: .18;
+    transform: scale(.7);
+  }
+
+  50% {
+    opacity: .95;
+    transform: scale(1.15);
+  }
+}
+
+.shooting-star {
+  position: fixed;
+  height: 1.5px;
+  width: 120px;
+  pointer-events: none;
+  z-index: 0;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #fff1d9
+  );
+
+  border-radius: 100%;
+
+  animation: shootingStar 1.8s ease-in forwards;
+}
+
+@keyframes shootingStar {
+  0% {
+    transform: translate(0, 0) rotate(31deg);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(340px, 204px) rotate(31deg);
+    opacity: 0;
+  }
+}
+
+/* Отдельная область для планеты */
+
+#scene {
+  z-index: 1;
+
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent var(--safe-top),
+    black calc(var(--safe-top) + 18px),
+    black calc(100% - var(--safe-bottom) - 18px),
+    transparent calc(100% - var(--safe-bottom))
+  );
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent var(--safe-top),
+    black calc(var(--safe-top) + 18px),
+    black calc(100% - var(--safe-bottom) - 18px),
+    transparent calc(100% - var(--safe-bottom))
+  );
+}
+
+#vignette {
+  z-index: 2;
+
+  background: radial-gradient(
+    ellipse at center,
+    transparent 58%,
+    rgba(3, 7, 24, .21)
+  );
+}
+
+#interface {
+  z-index: 4;
+}
+
+.topbar {
+  top: max(25px, env(safe-area-inset-top));
+  left: 36px;
+  right: 36px;
+}
+
+.brand {
+  gap: 14px;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  font-size: 32px;
+
+  background:
+    linear-gradient(145deg, #ffffff1b, #ffffff05);
+
+  border: 1px solid #ffffff3a;
+
+  box-shadow:
+    inset 0 1px 0 #ffffff20,
+    0 6px 18px #080c2420;
+
+  backdrop-filter: blur(16px);
+}
+
+.brand-name {
+  font-size: 15px;
+  letter-spacing: 6px;
+  font-weight: 700;
+}
+
+.brand-caption {
+  margin-top: 5px;
+  font-size: 10px;
+  opacity: .75;
+}
+
+.glass {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, .085),
+      rgba(255, 255, 255, .018)
+    ),
+    rgba(13, 19, 45, .65);
+
+  border: 1px solid rgba(255, 255, 255, .15);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    0 12px 38px rgba(5, 9, 28, .2);
+
+  backdrop-filter: blur(25px) saturate(135%);
+  -webkit-backdrop-filter: blur(25px) saturate(135%);
+}
+
+.icon-button {
+  width: 46px;
+  height: 46px;
+  font-size: 21px;
+}
+
+.icon-button:hover {
+  transform: translateY(-3px);
+  background-color: #ffffff18;
+}
+
+#headline {
+  top: max(92px, calc(env(safe-area-inset-top) + 69px));
+  padding: 0 15px;
+  pointer-events: none;
+}
+
+#headline .eyebrow {
+  color: #f6d6dc;
+  font-size: 9px;
+  opacity: .82;
+  letter-spacing: 3.3px;
+}
+
+#headline h1 {
+  font-size: clamp(33px, 3.65vw, 49px);
+  letter-spacing: -.55px;
+  font-weight: 500;
+  line-height: 1.12;
+  margin: 9px 0 7px;
+
+  text-shadow: 0 3px 22px #00000040;
+}
+
+#headline p {
+  font-size: 12px;
+  margin: 0;
+  opacity: .8;
+  letter-spacing: .3px;
+}
+
+body.light-mode #headline,
+body.light-mode .brand {
+  color: #332b49;
+  text-shadow: none;
+}
+
+body.light-mode #headline .eyebrow {
+  color: #6e3857;
+}
+
+body.light-mode #hint {
+  color: #3c3452;
+  text-shadow: none;
+}
+
+#hint {
+  bottom: 126px;
+  font-size: 11px;
+  opacity: .73;
+}
+
+.dock {
+  bottom: max(25px, env(safe-area-inset-bottom));
+  padding: 7px;
+  gap: 5px;
+  border-radius: 28px;
+}
+
+.dock button {
+  min-width: 78px;
+  height: 66px;
+  font-weight: 500;
+  letter-spacing: .15px;
+
+  transition:
+    background .25s,
+    transform .25s,
+    color .25s;
+}
+
+.dock button:hover {
+  background: #ffffff1b;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.dock button.selected {
+  background: linear-gradient(
+    145deg,
+    #ffffff23,
+    #ffffff10
+  );
+}
+
+.dock button:active {
+  transform: scale(.91);
+}
+
+.dock svg {
+  width: 23px;
+  height: 23px;
+}
+
+.notification {
+  background: #ff8fb0;
+  box-shadow: 0 0 12px #ff7ea8;
+}
+
+/* Окна */
+
+#modal {
+  background: #080d29a6;
+  backdrop-filter: blur(13px);
+}
+
+.paper {
+  border-radius: 30px;
+  border: 1px solid #fffefa;
+
+  background:
+    radial-gradient(
+      ellipse at 100% 0,
+      #f6d0dc80 0%,
+      transparent 56%
+    ),
+    radial-gradient(
+      ellipse at 0 100%,
+      #ffe3cd70,
+      transparent 58%
+    ),
+    #fff8ef;
+
+  box-shadow:
+    0 25px 110px #040a2c60,
+    inset 0 0 40px #ffffff50;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a9496830 transparent;
+}
+
+.paper .symbol {
+  color: #9c3155;
+}
+
+.paper h2 {
+  font-size: 37px;
+  color: #443046;
+}
+
+.paper p {
+  color: #594555;
+  font-weight: 500;
+}
+
+.paper .hand {
+  color: #a03259;
+  line-height: 1.25;
+}
+
+.letter-button {
+  border-radius: 17px;
+  min-height: 56px;
+  background: #a32f5609;
+}
+
+.letter-button:hover {
+  background: #a32f5614;
+  transform: translateX(3px);
+}
+
+.primary {
+  background: linear-gradient(
+    135deg,
+    #c14a74,
+    #902448
+  );
+
+  box-shadow:
+    0 10px 28px #a32f5640,
+    inset 0 1px 0 #ffffff40;
+}
+
+/* Карта планеты */
+
+.location-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.location-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  min-height: 105px;
+  text-align: left;
+  padding: 16px;
+
+  border: 1px solid #b245651c;
+  background: #b2456509;
+  border-radius: 18px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  color: #5e4051;
+}
+
+.location-card:hover {
+  background: #b2456519;
+  transform: translateY(-3px);
+}
+
+.location-card b {
+  font-size: 27px;
+  font-family: 'Cormorant Garamond', serif;
+  color: #aa3c60;
+}
+
+/* Статистика */
+
+.pet-statistics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.pet-stat {
+  background: #aa3c600b;
+  padding: 15px;
+  border-radius: 17px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.pet-stat strong {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  color: #a92d54;
+}
+
+/* Режим фотографирования */
+
+#photoPanel {
+  display: none;
+  position: fixed;
+  z-index: 16;
+
+  bottom: max(25px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+
+  padding: 9px;
+  border-radius: 45px;
+
+  gap: 15px;
+  align-items: center;
+}
+
+#photoPanel button {
+  font-size: 12px;
+  padding: 10px 14px;
+}
+
+#photoPanel .shutter {
+  width: 53px;
+  height: 53px;
+  padding: 0;
+  font-size: 25px;
+  background: #fff6eb;
+  color: #883655;
+  border-radius: 50%;
+  border: 4px solid #dca6b6;
+}
+
+body.photo-mode #interface {
+  opacity: 0 !important;
+  visibility: hidden;
+}
+
+body.photo-mode #photoPanel {
+  display: flex;
+}
+
+body.photo-mode #scene {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+/* Интерактивная комната */
+
+.room-view {
+  margin: 0 -12px 20px;
+  border-radius: 22px;
+  overflow: hidden;
+  position: relative;
+  background: #2c2140;
+  box-shadow: 0 15px 30px #42284623;
+}
+
+.room-view svg {
+  display: block;
+  width: 100%;
+}
+
+.room-view [data-room] {
+  cursor: pointer;
+  transition: filter .3s;
+}
+
+.room-view [data-room]:hover {
+  filter: brightness(1.18);
+}
+
+.room-fire {
+  transform-origin: center bottom;
+  transform-box: fill-box;
+  animation: roomFire .75s ease-in-out infinite alternate;
+}
+
+@keyframes roomFire {
+  from {
+    transform: scale(.92, .84);
+  }
+
+  to {
+    transform: scale(1.05, 1.12);
+  }
+}
+
+.room-sleep {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: sleep 3s ease-in-out infinite;
+}
+
+@keyframes sleep {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(1.05);
+  }
+}
+
+.room-steam {
+  animation: steam 2.9s ease-out infinite;
+}
+
+@keyframes steam {
+  0% {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+
+  40% {
+    opacity: .75;
+  }
+
+  100% {
+    transform: translateY(-15px);
+    opacity: 0;
+  }
+}
+
+.room-caption {
+  background: #a5415c0c;
+  padding: 14px;
+  border-radius: 16px;
+  min-height: 71px;
+  line-height: 1.65;
+  font-size: 13px;
+  color: #74465c;
+}
+
+.room-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.room-actions button {
+  flex: 1;
+  border-radius: 14px;
+  background: #a5415c0d;
+  padding: 13px 6px;
+  font-size: 11px;
+  color: #8d3558;
+}
+
+.room-actions button:hover {
+  background: #a5415c1c;
+}
+
+/* Обновлённое приветствие */
+
+.intro {
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      #303460 0%,
+      #182348 47%,
+      #0a1029 100%
+    );
+}
+
+.intro h1 {
+  font-size: clamp(73px, 12vw, 115px);
+  color: #fff2dd;
+}
+
+.intro .signature {
+  color: #ffacc7;
+  font-size: 26px;
+}
+
+.intro-content {
+  animation: introAppear 1.5s ease-out;
+}
+
+@keyframes introAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#toast {
+  top: auto;
+  bottom: 145px;
+  line-height: 1.65;
+  font-weight: 500;
+}
+
+@media (max-width: 650px) {
+  .topbar {
+    left: 17px;
+    right: 17px;
+    top: max(19px, env(safe-area-inset-top));
+  }
+
+  .logo {
+    width: 38px;
+    height: 38px;
+    font-size: 26px;
+  }
+
+  .brand {
+    gap: 10px;
+  }
+
+  .brand-name {
+    letter-spacing: 4px;
+    font-size: 13px;
+  }
+
+  .brand-caption {
+    font-size: 9px;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .icon-button {
+    width: 39px;
+    height: 39px;
+    font-size: 18px;
+  }
+
+  #headline {
+    top: max(91px, calc(env(safe-area-inset-top) + 63px));
+  }
+
+  #headline h1 {
+    font-size: clamp(30px, 8.4vw, 39px);
+  }
+
+  #headline .eyebrow {
+    font-size: 8px;
+    letter-spacing: 2.5px;
+  }
+
+  #headline p {
+    font-size: 11px;
+  }
+
+  .dock {
+    width: min(94vw, 405px);
+    justify-content: space-around;
+    gap: 1px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    padding: 6px;
+    border-radius: 24px;
+  }
+
+  .dock button {
+    flex: 1;
+    min-width: 0;
+    height: 60px;
+    font-size: 10px;
+    padding: 6px 3px;
+  }
+
+  .dock svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  #hint {
+    bottom: 112px;
+    font-size: 10px;
+  }
+
+  #toast {
+    bottom: 123px;
+  }
+
+  .paper {
+    padding: 32px 24px;
+  }
+
+  .paper h2 {
+    font-size: 33px;
+  }
+}
+
+@media (max-width: 355px) {
+  .brand-caption {
+    display: none;
+  }
+
+  .brand-name {
+    font-size: 12px;
+  }
+
+  .icon-button {
+    width: 35px;
+    height: 35px;
+  }
+
+  .dock button {
+    font-size: 9px;
+  }
+}
+
+@media (max-height: 620px) {
+  #headline {
+    display: none;
+  }
+
+  .topbar {
+    top: 10px;
+  }
+
+  .dock {
+    bottom: 10px;
+  }
+
+  .dock button {
+    height: 46px;
+  }
+
+  #hint {
+    display: none;
+  }
+
+  #toast {
+    bottom: 85px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-star,
+  .shooting-star {
+    animation: none;
+  }
+}
