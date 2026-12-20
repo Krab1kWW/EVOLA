@@ -9,6 +9,7 @@
   let calendarTimer = null;
 
   const icons = {
+    worlds: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/><circle cx="19" cy="5" r="1.5"/></svg>',
     map: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></svg>',
     secret: '<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2 1-4.5 4.5 1 6.2-5.5-2.8-5.5 2.8 1-6.2L3 9.8l6.2-1L12 3Z"/></svg>',
     album: '<svg viewBox="0 0 24 24"><path d="M5 3h13a2 2 0 0 1 2 2v16H7a3 3 0 0 1-3-3V4a1 1 0 0 1 1-1Z"/><path d="M8 3v18M11 8h5M11 12h5"/></svg>',
@@ -55,6 +56,7 @@
       <h2 id="modalTitle">Ещё немного мира</h2>
       <p>Всё важное — в одном маленьком шкафчике.</p>
       <div class="experience-menu">
+        <button data-more="worlds">${icon('worlds')}<span>Другие планеты<small>Оранжерея, атлас и зимний домик</small></span></button>
         <button data-more="map">${icon('map')}<span>Карта<small>Любимое место планеты</small></span></button>
         <button data-more="secrets">${icon('secret')}<span>Секреты<small>Твои маленькие открытия</small></span></button>
         <button data-more="album">${icon('album')}<span>Альбом «Мы»<small>Фотографии и пустая рамка</small></span></button>
@@ -93,6 +95,10 @@
 
   function moreAction(action) {
     switch (action) {
+      case 'worlds':
+        closeModal();
+        if (EVOLA.worlds) EVOLA.worlds.choose();
+        break;
       case 'map':
         closeModal();
         if ($id('mapBtn')) $id('mapBtn').click();

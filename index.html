@@ -2335,16 +2335,18 @@ const nightHemi=new T.Color('#cdd4ff');
 const dayHemi=new T.Color('#fff0db');
 
 let prev=0;
+let mainFrame=0;
 
 function animate(){
-  requestAnimationFrame(animate);
-
-  if(document.hidden)return;
-
   if(window.EVOLA && EVOLA.state.worldSuspended){
+    mainFrame=0;
     prev=clock.getElapsedTime();
     return;
   }
+
+  mainFrame=requestAnimationFrame(animate);
+
+  if(document.hidden)return;
 
   const t=clock.getElapsedTime();
   const dt=Math.min(.05,t-prev);
@@ -2474,7 +2476,7 @@ function animate(){
 }
 
 resize();
-animate();
+mainFrame=requestAnimationFrame(animate);
 
 </script>
 
@@ -2483,8 +2485,22 @@ animate();
 <link rel="stylesheet" href="together.css">
 <link rel="stylesheet" href="experience.css">
 <link rel="stylesheet" href="house3d.css">
+<link rel="stylesheet" href="planets.css">
 
 <script src="core.js"></script>
+<script>
+(() => {
+  EVOLA.events.on('world-suspension', ({ suspended }) => {
+    if (suspended) {
+      cancelAnimationFrame(mainFrame);
+      mainFrame = 0;
+    } else if (!mainFrame) {
+      prev = clock.getElapsedTime();
+      mainFrame = requestAnimationFrame(animate);
+    }
+  });
+})();
+</script>
 <script src="room.js"></script>
 <script src="upgrade.js"></script>
 <script src="bouquet.js"></script>
@@ -2498,6 +2514,11 @@ animate();
 <script src="world-details.js"></script>
 <script src="experience.js"></script>
 <script src="house3d.js"></script>
+<script src="planet-runtime.js"></script>
+<script src="world-garden.js"></script>
+<script src="world-atlas.js"></script>
+<script src="world-winter.js"></script>
+<script src="worlds.js"></script>
 <script src="pwa.js"></script>
 
 </body>
