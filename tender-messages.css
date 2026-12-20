@@ -1,0 +1,149 @@
+/* EVOLA — the same cream paper, ink and warmth for every little note. */
+.tender-mail-count {
+  position: absolute;
+  z-index: 3;
+  top: 3px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border: 1px solid #fff1df;
+  border-radius: 10px;
+  color: #fff7e9;
+  background: #a23657;
+  box-shadow: 0 3px 10px #3d142b38;
+  font: 800 8px/1 'Manrope', sans-serif;
+  pointer-events: none;
+}
+.tender-mail-count[hidden], .tender-world-count[hidden] { display: none !important; }
+.tender-main-letter { border-color: rgba(162,54,87,.2); }
+.tender-note-icon { width: 24px; height: 24px; display: block; flex: 0 0 auto; }
+.paper .symbol .tender-note-icon { width: 34px; height: 34px; }
+.letter-button > span > .tender-note-icon { width: 22px; height: 22px; margin: auto; }
+
+.tender-world-button {
+  position: absolute;
+  z-index: 4;
+  right: 22px;
+  bottom: 70px;
+  width: auto;
+  min-width: 46px;
+  height: 44px;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  border-radius: 16px;
+  color: #fff3e4;
+  background: #111a3038;
+}
+.tender-world-button > span { font-size: 10px; font-weight: 700; letter-spacing: .2px; }
+.tender-world-button svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.tender-world-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border: 1px solid #fff3e4;
+  border-radius: 12px;
+  color: #762943;
+  background: #f5d488;
+  font: 800 8px/1 'Manrope', sans-serif;
+}
+.tender-world-button:focus-visible { outline: 3px solid #f2c976; outline-offset: 3px; }
+
+.tender-eyebrow {
+  margin: -5px 0 9px;
+  color: #a06b79;
+  font: 700 8px/1.5 'Manrope', sans-serif;
+  letter-spacing: 1.8px;
+}
+.tender-browser > p { margin-top: -8px; font-size: 12px !important; line-height: 1.7 !important; }
+.tender-filters { display: flex; gap: 8px; margin: 17px 0 13px; }
+.tender-filters button {
+  min-height: 42px;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 1px solid rgba(162,54,87,.15);
+  border-radius: 14px;
+  color: #81485e;
+  background: rgba(162,54,87,.045);
+  font: 700 10px/1.3 'Manrope', sans-serif;
+  cursor: pointer;
+}
+.tender-filters button[aria-pressed="true"] { border-color: rgba(162,54,87,.35); color: #fff8eb; background: #9c4160; }
+.tender-filters button svg { width: 14px; height: 14px; }
+.tender-letter-list { display: grid; gap: 3px; }
+.tender-letter-button {
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr);
+  gap: 3px 10px;
+  margin-top: 6px;
+  padding: 13px 14px;
+}
+.tender-letter-button > span { grid-row: 1 / 3; align-self: center; text-align: center; }
+.tender-letter-button > strong { min-width: 0; color: #6c3c50; font: 700 12px/1.35 'Manrope', sans-serif; }
+.tender-letter-button > small { grid-column: 2; color: #a47787; font: 500 9px/1.4 'Manrope', sans-serif; }
+.tender-letter-button.letter-favorite { background: rgba(232,191,123,.13); }
+.tender-empty { padding: 24px 17px; border: 1px dashed rgba(162,54,87,.2); border-radius: 18px; text-align: center; background: rgba(162,54,87,.035); }
+.tender-empty > span { display: block; color: #b77a8e; font-size: 29px; }
+.tender-empty > span svg { width: 30px; height: 30px; margin: auto; }
+.tender-empty > strong { display: block; margin-top: 7px; color: #874158; font: 600 24px/1.1 'Cormorant Garamond',serif; }
+.tender-empty p { margin-bottom: 0; font-size: 11px !important; line-height: 1.65 !important; }
+.tender-pager { display: flex; align-items: center; justify-content: center; gap: 15px; margin: 14px 0 8px; color: #9b6a7b; font: 600 10px/1.4 'Manrope',sans-serif; }
+.tender-pager button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  padding: 0;
+  border: 1px solid rgba(162,54,87,.16);
+  border-radius: 50%;
+  color: #923b58;
+  background: rgba(162,54,87,.06);
+  font-size: 18px;
+  cursor: pointer;
+}
+.tender-pager button:hover:not([disabled]) { background: rgba(162,54,87,.13); }
+.tender-pager button:disabled { opacity: .28; }
+.tender-pager button svg, #backLetter > svg { width: 18px; height: 18px; flex: 0 0 18px; }
+.tender-all-mail { justify-content: center; gap: 9px; border-style: dashed; color: #9b5c70; font-size: 11px; }
+.tender-all-mail > svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.tender-browser > .hand { font-size: 18px; line-height: 1.25; text-align: center; opacity: .75; }
+.tender-letter-origin { margin: -12px 0 18px; color: #a06b79; font: 700 9px/1.5 'Manrope',sans-serif; letter-spacing: .7px; text-transform: uppercase; }
+.tender-detail-pager { margin: 17px 0 5px; }
+.tender-detail .favorite-letter-button { margin-top: 8px; }
+.tender-browser button:focus-visible, .tender-detail button:focus-visible { outline: 3px solid #d8ad64; outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .tender-world-button { right: 13px; bottom: 67px; }
+}
+@media (max-width: 390px) {
+  .tender-world-button { width: 44px; min-width: 44px; padding: 0; }
+  .tender-world-button > span { display: none; }
+  .tender-filters { gap: 6px; }
+  .tender-filters button { padding-inline: 8px; font-size: 9px; }
+  .tender-letter-button { padding-inline: 11px; }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  .tender-world-button { bottom: 13px; }
+  .tender-browser > .symbol { margin-bottom: 7px; }
+  .tender-browser > p { margin-bottom: 8px; }
+  .tender-filters { margin-block: 10px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tender-world-button { transition: none; }
+}

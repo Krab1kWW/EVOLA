@@ -236,7 +236,11 @@
     scene.add(key);
     const fill = new T.DirectionalLight(meta.fillLight || 0x91b8ff, .65); fill.position.set(-5, 2, 4); scene.add(fill);
 
-    function notify(text) { captionNode.textContent = text; }
+    function notify(text) {
+      const detail = { world: meta.id, text };
+      EVOLA.events.emit('world-notify', detail);
+      captionNode.textContent = detail.text;
+    }
     function note(frequency = 660) {
       if (window.evoSoundtrack && evoSoundtrack.playNote) evoSoundtrack.playNote(frequency, .32);
       else if (window.evoSoundtrack && evoSoundtrack.playInteraction) evoSoundtrack.playInteraction('heart');
@@ -515,6 +519,7 @@
     if (observer) observer.observe(stage); else window.addEventListener('resize', resize);
     notify(meta.welcome); resize();
     $('[data-planet-back]').focus({ preventScroll: true });
+    EVOLA.events.emit('world-created', api);
     return api;
   }
 
