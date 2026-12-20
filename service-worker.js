@@ -1,5 +1,5 @@
 /* EVOLA offline cache — network first, so a new version never stays stuck. */
-const CACHE = "evola-v4.0.0";
+const CACHE = "evola-v4.2.0";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const PRECACHE = [
   "./together.css",
   "./experience.css",
   "./house3d.css",
+  "./planets.css",
   "./core.js",
   "./room.js",
   "./upgrade.js",
@@ -23,6 +24,11 @@ const PRECACHE = [
   "./world-details.js",
   "./experience.js",
   "./house3d.js",
+  "./planet-runtime.js",
+  "./world-garden.js",
+  "./world-atlas.js",
+  "./world-winter.js",
+  "./worlds.js",
   "./pwa.js",
   "./vendor/three.min.js",
   "./vendor/fonts/fonts.css",
